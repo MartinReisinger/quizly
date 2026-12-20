@@ -2,9 +2,14 @@
 
 ## Install
 
-1. Unzip the extension or download the [Quizly repository](https://github.com/MartinReisinger/quizly/archive/refs/heads/main.zip) and unzip it. In the repository, the extension is in `tools/quizlet-exporter`.
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. If you updated the same folder, click **Reload** on the Quizly card.
-3. Sign in to Quizlet and open the extension on any Quizlet page. Pin Quizly in Chrome’s extensions menu if you want quick access.
+1. Download **Quizly.zip** from [GitHub Releases](https://github.com/MartinReisinger/quizly/releases). Choose the named asset under **Assets**.
+2. Unzip it and keep the **Quizly** folder in a permanent location.
+3. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+4. Click **Load unpacked** and select the **Quizly** folder containing `manifest.json`.
+5. Sign in to Quizlet and open Quizly from Chrome’s extensions menu on any Quizlet page.
+
+For updates, replace the files in that folder and click **Reload** on the Quizly card.
+If you cloned the repository, load `tools/quizlet-exporter` directly.
 
 ## Sync
 

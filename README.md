@@ -8,6 +8,18 @@ A flashcard web app with offline sync and on-device text-to-speech. It runs at
   <img src="docs/learn.png" alt="A multiple choice question in Learn mode" height="420" />
 </p>
 
+## Quizly extension for Chrome
+
+[Download Quizly.zip from GitHub Releases](https://github.com/MartinReisinger/quizly/releases/latest/download/Quizly.zip) to export your Quizlet sets and folders or sync them to Quizly.
+
+1. Unzip the file and keep the **Quizly** folder on your computer.
+2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the **Quizly** folder containing `manifest.json`.
+4. Sign in to Quizlet, open any Quizlet page, and select **Quizly** from Chrome’s extensions menu.
+
+For updates, replace the files in the same folder and click **Reload** on the Quizly card.
+See the [extension guide](tools/quizlet-exporter/README.md) for sync and JSON export.
+
 ## Reason for making it
 
 I do not want to pay like 45 € (a year) just to learn index cards without ads in an app on my phone.

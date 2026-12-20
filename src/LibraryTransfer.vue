@@ -152,9 +152,9 @@ async function downloadData() {
         <component :is="importOnly ? 'h1' : 'h3'" id="quizlet-import-heading">
           {{ de ? 'Aus Quizlet importieren' : 'Import from Quizlet' }}
         </component>
-        <a href="https://github.com/MartinReisinger/quizly/tree/main/tools/quizlet-exporter"
+        <a href="https://github.com/MartinReisinger/quizly"
           target="_blank" rel="noopener noreferrer">
-          {{ de ? 'Erweiterung' : 'Get extension' }} <ExternalLink :size="14" aria-hidden="true" />
+          GitHub <ExternalLink :size="14" aria-hidden="true" />
         </a>
       </div>
       <template v-if="user">
