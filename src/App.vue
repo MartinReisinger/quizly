@@ -1344,6 +1344,7 @@ function count(item) {
     </dialog>
     <SpeechConsent
       ref="speechConsent"
+      prepare
       @change="preference('settings', { ...settings, prepareAudio: $event })"
     />
   </main>

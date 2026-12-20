@@ -1,27 +1,30 @@
 <script setup>
 import { track } from './analytics.js';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { de } from './language.js';
 
+const props = defineProps({ prepare: Boolean });
 const emit = defineEmits(['change']);
 const dialog = ref();
-const key = () => 'audio-consent:' + (localStorage.account || 'guest');
+const title = computed(() => {
+  if (props.prepare) return de ? 'Aussprache vorbereiten?' : 'Prepare audio in advance?';
+  return de ? 'Text-to-Speech einschalten?' : 'Turn on text-to-speech?';
+});
 
 function request(event) {
   const input = event.target;
-  if (input.checked) track('speech.requested');
-  if (!input.checked || localStorage.getItem(key())) {
-    track(input.checked ? 'speech.enabled' : 'speech.disabled');
-    emit('change', input.checked);
+  if (!input.checked) {
+    track('speech.disabled');
+    emit('change', false);
     return;
   }
+  track('speech.requested');
   input.checked = false;
   dialog.value.showModal();
 }
 
 function accept() {
   dialog.value.close();
-  localStorage.setItem(key(), 'yes');
   track('speech.enabled');
   emit('change', true);
 }
@@ -29,20 +32,23 @@ defineExpose({ request });
 </script>
 
 <template>
-  <dialog ref="dialog" class="speech-consent" :aria-label="de ? 'Aussprache vorbereiten' : 'Prepare audio'">
-    <h2>{{ de ? 'Aussprache vorbereiten?' : 'Prepare audio in advance?' }}</h2>
+  <dialog ref="dialog" class="speech-consent" :aria-label="title">
+    <h2>{{ title }}</h2>
     <p>
       {{
         de
-          ? 'Dein Gerät bereitet die Aussprache lokal vor. Das verbraucht mehr Akku, auch wenn du die Karten nicht anhörst.'
-          : 'Your device prepares audio locally. This uses more battery, even for cards you never play.'
+          ? 'Quizly erzeugt die Sprachausgabe mit KI direkt auf deinem Gerät. Das kann mehr Akku verbrauchen und dein Gerät erwärmen.'
+          : 'Quizly uses AI on your device to generate speech. This can use more battery and make your device warm.'
       }}
+      <template v-if="prepare">
+        {{ de ? 'Die Aussprache wird auch für Karten vorbereitet, die du dir nicht anhörst.' : 'Quizly also prepares audio for cards you never play.' }}
+      </template>
     </p>
     <div>
       <button type="button" class="action" @click="dialog.close()">
-        {{ de ? 'Lieber nicht' : 'No thanks' }}
+        {{ de ? 'Abbrechen' : 'Cancel' }}
       </button>
-      <button type="button" class="action primary" @click="accept">OK</button>
+      <button type="button" class="action primary" @click="accept">{{ de ? 'Einschalten' : 'Turn on' }}</button>
     </div>
   </dialog>
 </template>

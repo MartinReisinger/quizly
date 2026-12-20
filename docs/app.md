@@ -93,7 +93,9 @@ so pronunciation also works offline and no text leaves the device.
   tempo changes without changing the pitch.
 - While speech is on, the next answers are prepared ahead in queue order.
 - **Prepare audio in advance** also prepares the visible card for manual playback. It is off by
-  default because it uses battery even for audio you never play. Turning it on asks once per account.
+  default because it uses battery even for audio you never play.
+- Each time you turn on text-to-speech or advance audio preparation, Quizly asks you to confirm.
+  Generating speech with AI on your device can use more battery and make it warm.
 - Download voices during onboarding, in Settings, or by tapping a speaker.
 
 Each language needs about 132 MB, plus a shared 15 MB runtime. Downloads resume after reconnecting.
