@@ -247,5 +247,11 @@
   },
   "syncFailed": {
     "message": "Nichts synchronisiert"
+  },
+  "exportIssues": {
+    "message": "Export-Probleme ($1)"
+  },
+  "syncIssues": {
+    "message": "Sync-Probleme ($1)"
   }
 }

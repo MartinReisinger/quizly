@@ -200,6 +200,10 @@ function render() {
   if (sync) renderSync()
   const noExport = !state?.canStart && !state?.canReset && !state?.running && !state?.finished
   document.querySelector('.export').hidden = Boolean(sync?.running || noExport)
+  if (!byId('issues').hidden && !byId('sync-issues').hidden && !sync?.running) {
+    byId('issues').querySelector('summary').textContent = t('exportIssues', number.format(state.issues.length))
+    byId('sync-issues').querySelector('summary').textContent = t('syncIssues', number.format(sync.result.issues.length))
+  }
 }
 
 async function request(command) {
