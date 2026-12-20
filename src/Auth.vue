@@ -99,7 +99,7 @@ async function run(action) {
     } else
       error.value =
         e.hint ||
-        (de ? 'Versuche es erneut oder nutze deine E-Mail-Adresse.' : 'Try again or use email instead.');
+        (de ? 'Bitte versuche es erneut.' : 'Please try again.');
   } finally {
     busy.value = false;
   }
@@ -261,7 +261,7 @@ onUnmounted(() => clearInterval(timer));
         type="text"
         inputmode="numeric"
         autocomplete="one-time-code"
-        :aria-label="de ? 'Anmeldecode' : 'Sign-in code'"
+        :aria-label="de ? 'Bestätigungscode' : 'Verification code'"
         enterkeyhint="done"
         pattern="[0-9]{6}"
         required
@@ -385,7 +385,7 @@ onUnmounted(() => clearInterval(timer));
         error = '';
       "
     >
-      {{ byCode ? (de ? 'Mit Passwort anmelden' : 'Use password') : de ? 'Registrieren' : 'Sign up' }}
+      {{ byCode ? (de ? 'Zur Anmeldung' : 'Back to sign in') : de ? 'Registrieren' : 'Sign up' }}
     </button>
     <button
       v-if="account && !recheck"

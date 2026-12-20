@@ -271,6 +271,59 @@ export async function sync() {
     }
   }
 }
+export async function runLibraryImport(userId, importFiles) {
+  const run = async () => {
+    if (account !== userId || state.value.user?.id !== userId) throw Error('accountChanged')
+    if (writes) throw Error('unsyncedChanges')
+    try {
+      await reconcile()
+    } catch {
+      throw Error('requestFailed')
+    }
+    if (status.value === 'Sign in again' || account !== userId || localStorage.account !== userId)
+      throw Error('accountChanged')
+    if (writes || state.value.pending.length || state.value.failed.length)
+      throw Error('unsyncedChanges')
+    return importFiles()
+  }
+  if (navigator.locks) {
+    try {
+      return await navigator.locks.request('quizlet-sync', run)
+    } finally {
+      await sync()
+    }
+  }
+  if (busy) throw Error('unsyncedChanges')
+  busy = true
+  try {
+    return await run()
+  } finally {
+    busy = false
+    await sync()
+  }
+}
+export async function libraryForExport() {
+  const id = account
+  if (id !== (localStorage.account || 'guest')) throw Error('accountChanged')
+  const cached = { snapshot: clone(state.value), cached: id !== 'guest' }
+  if (id === 'guest' || !navigator.onLine) return cached
+  const read = async () => {
+    const snapshot = await fetchLibrary()
+    if (snapshot.user?.id !== id) return cached
+    const local = await get(storageKey())
+    if (account !== id || localStorage.account !== id) throw Error('accountChanged')
+    if (!snapshot.prefs.example && local?.prefs.example) snapshot.prefs.example = local.prefs.example
+    for (const entry of [...(local?.failed ?? []), ...(local?.pending ?? [])]) overlay(snapshot, entry)
+    return { snapshot, cached: false }
+  }
+  try {
+    if (navigator.locks) return await navigator.locks.request('quizlet-sync', read)
+    return await read()
+  } catch {
+    if (account !== id || localStorage.account !== id) throw Error('accountChanged')
+    return cached
+  }
+}
 export async function init() {
   const cached = await get(storageKey())
   if (cached) state.value = cached

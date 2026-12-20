@@ -17,9 +17,10 @@ I do not want to pay like 45 € (a year) just to learn index cards without ads 
 - Flashcards with spaced repetition and a multiple choice mode
 - Offline-first with IndexedDB and sync across devices
 - On-device text-to-speech in seven languages (Kyutai Pocket TTS on ONNX Runtime Web)
-- Sign-in with email codes, passkeys or passwords (Better Auth)
+- Sign-in with passkeys or passwords (Better Auth)
 - Sharing by link or in public search
 - CSV and TSV import and export
+- [Quizlet sync and library import/export](docs/quizlet-sync.md)
 - German and English
 
 ## Stack

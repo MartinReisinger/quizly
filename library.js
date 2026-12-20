@@ -5,7 +5,12 @@ export function open(file) {
   db.exec(`PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE);
  CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,owner TEXT,version INTEGER,data TEXT,mutation TEXT);
- CREATE TABLE IF NOT EXISTS prefs(user TEXT,key TEXT,data TEXT,PRIMARY KEY(user,key));`)
+ CREATE TABLE IF NOT EXISTS prefs(user TEXT,key TEXT,data TEXT,PRIMARY KEY(user,key));
+ CREATE TABLE IF NOT EXISTS quizlet_imports(
+   user TEXT NOT NULL, profile TEXT NOT NULL, kind TEXT NOT NULL, sourceId TEXT NOT NULL,
+   itemId TEXT NOT NULL, digest TEXT NOT NULL, version INTEGER NOT NULL,
+   PRIMARY KEY(user,profile,kind,sourceId)
+ );`)
   // Avatar color, added after launch. Accounts get a random preset on their next visit.
   if (!db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name=?').get('users', 'hue'))
     db.exec('ALTER TABLE users ADD COLUMN hue INTEGER')
@@ -129,6 +134,7 @@ export function deleteAccount(db, id) {
   try {
     db.prepare('DELETE FROM auth_user WHERE id=?').run(id)
     db.prepare('DELETE FROM items WHERE owner=?').run(id)
+    db.prepare('DELETE FROM quizlet_imports WHERE user=?').run(id)
     db.prepare('DELETE FROM prefs WHERE user=?').run(id)
     db.prepare('DELETE FROM users WHERE id=?').run(id)
     const update = db.prepare('UPDATE items SET data=?,version=version+1 WHERE id=?')

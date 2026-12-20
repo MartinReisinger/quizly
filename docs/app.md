@@ -13,6 +13,8 @@
 
 Public study links skip onboarding.
 
+See [Quizlet sync and library files](quizlet-sync.md) to move a library in or out of Quizly.
+
 ## Studying
 
 Open a set and pick a mode.

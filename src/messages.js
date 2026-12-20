@@ -2,6 +2,7 @@ import { de } from './language.js'
 const messages = {
   Settings: 'Einstellungen',
   Account: 'Konto',
+  'Import / Export': 'Import / Export',
   Cancel: 'Abbrechen',
   'Delete account': 'Konto löschen',
   'Discard draft': 'Entwurf verwerfen',

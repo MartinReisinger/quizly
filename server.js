@@ -4,6 +4,7 @@ import { createAuth, origin } from './auth.js'
 import { createReadStream, statSync, readFileSync, readdirSync } from 'node:fs'
 import { extname } from 'node:path'
 import { open, library, save, check, deleteAccount, rename, setHue } from './library.js'
+import { importQuizlet } from './quizlet-import.js'
 const { DB = './quizly.sqlite', PORT = 3000 } = process.env
 if (!process.env.RESEND_API_KEY) throw Error('Set RESEND_API_KEY')
 const db = open(DB)
@@ -63,6 +64,7 @@ createServer(async (req, res) => {
       const user = await auth.current(headers, res)
       const link = url.searchParams.get('link')
       if (req.method === 'GET') {
+        if (url.searchParams.get('identity') === '1') return json({ user: user ?? null })
         return json({
           user,
           items: library(db, user?.id, link, url.searchParams.getAll('saved')),
@@ -88,9 +90,19 @@ createServer(async (req, res) => {
         raw += part
         check(raw.length <= 8000000, 'Set too large')
       }
-      const body = JSON.parse(raw)
-      check(body.user === user.id, 'Account changed')
-      check((await auth.current(headers, res))?.id === user.id, 'Account changed')
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        check(false, 'Invalid JSON')
+      }
+      check(body?.user === user.id, 'Account changed')
+      const current = await auth.current(headers, res)
+      check(current?.id === user.id, 'Account changed')
+      if (body.quizlet !== undefined) {
+        if (!current.secured) return json({}, 403)
+        return json(importQuizlet(db, current.id, body.quizlet))
+      }
       if (body.deleteAccount === true || body.logout) {
         const result = await auth.api.signOut({ headers, returnHeaders: true })
         for (const cookie of result.headers.getSetCookie()) res.appendHeader('Set-Cookie', cookie)

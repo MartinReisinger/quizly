@@ -1,0 +1,260 @@
+{
+  "openLibrary": {
+    "message": "Öffne Quizlet für den Export."
+  },
+  "progress": {
+    "message": "Exportfortschritt"
+  },
+  "exportButton": {
+    "message": "Exportieren"
+  },
+  "resume": {
+    "message": "Fortsetzen"
+  },
+  "pause": {
+    "message": "Pausieren"
+  },
+  "openQuizlet": {
+    "message": "Quizlet öffnen"
+  },
+  "download": {
+    "message": "JSON herunterladen"
+  },
+  "reopen": {
+    "message": "Öffne Quizly erneut."
+  },
+  "folderOne": {
+    "message": "$1 Ordner"
+  },
+  "folderMany": {
+    "message": "$1 Ordner"
+  },
+  "setOne": {
+    "message": "$1 Lernset"
+  },
+  "setMany": {
+    "message": "$1 Lernsets"
+  },
+  "ready": {
+    "message": "Bereit zum Download."
+  },
+  "readyWithIssues": {
+    "message": "Bereit zum Download. Prüfe die Hinweise."
+  },
+  "paused": {
+    "message": "Export pausiert."
+  },
+  "readyToExport": {
+    "message": "Exportiere deine Quizlet-Bibliothek."
+  },
+  "starting": {
+    "message": "Export startet…"
+  },
+  "findingSets": {
+    "message": "Lernsets werden gesucht…"
+  },
+  "findingFolders": {
+    "message": "Ordner werden gesucht…"
+  },
+  "readingFolder": {
+    "message": "Ordner: $1"
+  },
+  "exporting": {
+    "message": "Exportiere: $1"
+  },
+  "pausing": {
+    "message": "Wird pausiert…"
+  },
+  "needsAttention": {
+    "message": "Prüfe Quizlet."
+  },
+  "resumeAfterCheck": {
+    "message": "Setze den Export nach der Prüfung fort."
+  },
+  "tabClosed": {
+    "message": "Quizlet-Tab geschlossen."
+  },
+  "loadTimeout": {
+    "message": "Quizlet wurde nicht geladen."
+  },
+  "noFolderLinks": {
+    "message": "Keine Ordnerlinks gefunden."
+  },
+  "noSetLinks": {
+    "message": "Keine Lernset-Links gefunden."
+  },
+  "paginationStopped": {
+    "message": "Quizlet lädt keine weiteren Einträge."
+  },
+  "noExportAction": {
+    "message": "Export nicht verfügbar"
+  },
+  "noExportText": {
+    "message": "Der Export enthielt keinen Text."
+  },
+  "issueOne": {
+    "message": "$1 Problem"
+  },
+  "issueMany": {
+    "message": "$1 Probleme"
+  },
+  "noExports": {
+    "message": "Keine Lernsets exportiert."
+  },
+  "reset": {
+    "message": "Zurücksetzen"
+  },
+  "confirmReset": {
+    "message": "Gespeicherte Karten, Ordner und Probleme löschen?"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "pauseBeforeReset": {
+    "message": "Pausiere den Export vor dem Zurücksetzen."
+  },
+  "resetProfileChanged": {
+    "message": "Öffne Quizly erneut, um diesen Export zurückzusetzen."
+  },
+  "detectingAccount": {
+    "message": "Quizlet-Konto wird gesucht…"
+  },
+  "accountNotFound": {
+    "message": "Öffne Deine Bibliothek und dann Quizly erneut."
+  },
+  "syncHeading": {
+    "message": "Mit Quizly synchronisieren"
+  },
+  "syncNow": {
+    "message": "Jetzt synchronisieren"
+  },
+  "exportHeading": {
+    "message": "JSON-Export"
+  },
+  "syncChecking": {
+    "message": "Deine Konten werden geprüft…"
+  },
+  "syncProgress": {
+    "message": "Synchronisierungsfortschritt"
+  },
+  "syncOwnLibrary": {
+    "message": "Öffne deine eigene Bibliothek in Quizlet, um dein Konto zu bestätigen."
+  },
+  "syncAccounts": {
+    "message": "Von @$1 auf Quizlet zu $2 auf Quizly"
+  },
+  "syncFrom": {
+    "message": "Quizlet: @$1"
+  },
+  "syncTo": {
+    "message": "Quizly: $1"
+  },
+  "openQuizly": {
+    "message": "Quizly öffnen"
+  },
+  "signInQuizly": {
+    "message": "Bei Quizly anmelden"
+  },
+  "syncStarting": {
+    "message": "Synchronisierung startet…"
+  },
+  "syncBusy": {
+    "message": "Pausiere den laufenden Vorgang, bevor du einen neuen startest."
+  },
+  "syncReading": {
+    "message": "Deine Quizlet-Bibliothek wird gelesen…"
+  },
+  "syncSavingSets": {
+    "message": "Lernsets werden gespeichert…"
+  },
+  "syncSavingFolders": {
+    "message": "Ordner werden gespeichert…"
+  },
+  "syncComplete": {
+    "message": "Synchronisierung abgeschlossen."
+  },
+  "syncPaused": {
+    "message": "Synchronisierung pausiert. Bereits gespeicherte Einträge bleiben in Quizly."
+  },
+  "syncQuizletClosed": {
+    "message": "Öffne Quizlet erneut, um die Synchronisierung fortzusetzen."
+  },
+  "syncQuizlyClosed": {
+    "message": "Öffne Quizly erneut, um die Synchronisierung fortzusetzen."
+  },
+  "syncQuizlySignIn": {
+    "message": "Melde dich mit Passwort oder Passkey an und öffne dann dieses Fenster erneut."
+  },
+  "syncAccountsChanged": {
+    "message": "Ein Konto hat sich geändert. Prüfe beide Konten, bevor du eine neue Synchronisierung startest."
+  },
+  "syncUnavailable": {
+    "message": "Die Verbindung wurde unterbrochen. Versuche es erneut, sobald du wieder online bist."
+  },
+  "syncCreated": {
+    "message": "Erstellt"
+  },
+  "syncUpdated": {
+    "message": "Aktualisiert"
+  },
+  "syncUnchanged": {
+    "message": "Unverändert"
+  },
+  "syncConflicts": {
+    "message": "Konflikte"
+  },
+  "syncSkipped": {
+    "message": "Übersprungen"
+  },
+  "syncUntitled": {
+    "message": "Eintrag ohne Titel"
+  },
+  "syncIssueInvalid": {
+    "message": "Quizly konnte diesen Eintrag nicht übernehmen."
+  },
+  "syncIssueFormat": {
+    "message": "Quizlet-Exportformat konnte nicht gelesen werden."
+  },
+  "syncIssueCount": {
+    "message": "Die Anzahl exportierter Karten weicht von Quizlet ab."
+  },
+  "syncIssueIncompleteExport": {
+    "message": "Der Eintrag konnte in Quizlet nicht gelesen werden."
+  },
+  "syncFolderIncomplete": {
+    "message": "Quizlet-Ordner konnte nicht vollständig gelesen werden."
+  },
+  "syncIssueMember": {
+    "message": "Ein Lernset in diesem Ordner fehlt in Quizly."
+  },
+  "syncIssueDeleted": {
+    "message": "Nach dem Import in Quizly gelöscht."
+  },
+  "syncIssueShared": {
+    "message": "In Quizly freigegeben."
+  },
+  "syncIssueEdited": {
+    "message": "In Quizly bearbeitet."
+  },
+  "syncIssueUnavailable": {
+    "message": "Der Eintrag konnte nicht synchronisiert werden."
+  },
+  "folderProgress": {
+    "message": "$1 von $2 Ordnern geprüft"
+  },
+  "setProgress": {
+    "message": "$1 von $2 Lernsets geprüft"
+  },
+  "importRejected": {
+    "message": "Quizly konnte diesen Eintrag nicht speichern."
+  },
+  "syncRestart": {
+    "message": "Neu starten"
+  },
+  "reviewLineBreaks": {
+    "message": "Importiert. Bitte Zeilenumbrüche prüfen."
+  },
+  "ambiguousUpdate": {
+    "message": "Erneut mit eigenen Trennzeichen exportieren."
+  }
+}

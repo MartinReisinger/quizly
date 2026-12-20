@@ -4,6 +4,7 @@ import SpeechConsent from './SpeechConsent.vue';
 import { resetToken } from './store.js';
 import Auth from './Auth.vue';
 import Username from './Username.vue';
+import LibraryTransfer from './LibraryTransfer.vue';
 import { initials, avatarStyle } from './avatar.js';
 import { copyText } from './clipboard.js';
 import SheetGrip from './SheetGrip.vue';
@@ -30,6 +31,7 @@ import {
   ChevronRight,
   ChevronLeft,
   ArrowLeft,
+  ArrowDownUp,
   Share,
   Ellipsis,
   Check,
@@ -109,6 +111,7 @@ const page = ref('library'),
   access = ref(''),
   copied = ref(false),
   dialog = ref();
+const transferBusy = ref(false);
 const user = computed(() => state.value.user);
 const current = computed(() =>
   selected.value === 'example' ? demo : items.value.find((i) => i.id === selected.value),
@@ -304,6 +307,7 @@ const naming = ref(false);
 const securing = ref(false);
 const showInstall = ref(false);
 const signingIn = ref(false);
+const connectingQuizlet = new URLSearchParams(location.search).get('connect') === 'quizlet';
 function finishInstall() {
   track('install.continued');
   localStorage.installGuideSeen = '1';
@@ -589,6 +593,11 @@ watch(sheet, async (value) => {
   if (value) dialog.value.showModal();
   else dialog.value.close();
 });
+function dismissSheet(event) {
+  if (transferBusy.value) event?.preventDefault();
+  else sheet.value = '';
+}
+document.addEventListener('quizly-imported', sync);
 const initialized = ref(false);
 watch([initialized, page, signingIn, securing, naming, welcome, showInstall], () => {
   if (initialized.value && !signingIn.value && !securing.value && !naming.value && !welcome.value && !showInstall.value && page.value === 'set')
@@ -621,8 +630,8 @@ if (!resetToken)
       welcome.value = !!user.value && !settings.value.welcomed;
       securing.value = user.value?.secured === false && status.value !== 'Offline';
       naming.value = !!user.value && /^Q[0-9a-f]{12}$/.test(user.value.name) && status.value !== 'Offline';
-      signingIn.value = !user.value && !link && !sessionStorage.guest;
-      showInstall.value = signingIn.value && !installed.value && !localStorage.installGuideSeen;
+      signingIn.value = !user.value && (connectingQuizlet || (!link && !sessionStorage.guest));
+      showInstall.value = signingIn.value && !connectingQuizlet && !installed.value && !localStorage.installGuideSeen;
       const item = items.value.find((i) => i.id === link);
       if (item) open(item);
       else if (!user.value && !link && !settings.value.exampleDeleted) open(demo);
@@ -764,6 +773,9 @@ const count = (item) =>
               >{{ t('Account') }}<small>{{ user.name }}</small><ChevronRight />
             </button></template
           >
+          <button class="action" @click="sheet = 'Import / Export'">
+            <ArrowDownUp />{{ t('Import / Export') }}<ChevronRight />
+          </button>
         </section>
         <div v-else-if="page === 'editor'" key="editor">
           <Editor
@@ -1099,17 +1111,28 @@ const count = (item) =>
         </section>
       </Transition>
     </template>
-    <dialog ref="dialog" @cancel="sheet = ''" @click.self="sheet = ''">
+    <dialog
+      ref="dialog"
+      :aria-labelledby="sheet === 'Import / Export' ? 'sheet-heading' : undefined"
+      @cancel="dismissSheet"
+      @click.self="dismissSheet"
+    >
       <ModePicker v-if="sheet === 'modes'" @start="startCards" @dismiss="sheet = ''" />
       <div v-else class="inside" :key="sheet">
-        <SheetGrip @dismiss="sheet = ''" />
+        <SheetGrip v-if="!transferBusy" @dismiss="dismissSheet()" />
         <InstallGuide v-if="sheet === 'Install as App'" @done="sheet = ''" />
         <header v-else class="bar">
-          <h2>{{ t(sheet === 'folders' ? 'Add to folder' : sheet) }}</h2>
+          <h2 id="sheet-heading">{{ t(sheet === 'folders' ? 'Add to folder' : sheet) }}</h2>
         </header>
         <Auth
           v-if="sheet === 'Sign in' || sheet === 'Account'"
           :account="sheet === 'Account' ? user : undefined"
+        />
+        <LibraryTransfer
+          v-if="sheet === 'Import / Export'"
+          :user="user"
+          @busy="transferBusy = $event"
+          @sign-in="sheet = 'Sign in'"
         />
         <div v-if="sheet === 'Account'" class="account-actions">
           <button class="action" @click="logout"><LogOut />{{ t('Sign out') }}</button>
