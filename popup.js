@@ -32,6 +32,7 @@ let exportCommand
 let syncCommand
 let busy = false
 let confirmingReset = false
+let onQuizlet = false
 
 function renderProgress(bar, visible, checked, total) {
   bar.hidden = !visible || !total
@@ -60,22 +61,23 @@ function renderExport() {
   byId('reset-actions').hidden = !confirmingReset
   cancelReset.disabled = busy
   confirmReset.disabled = busy
-  status.textContent = confirmingReset ? t('confirmReset') : state.text
   const { running, complete, resumable, sets, folders, issues, discovering, foldersChecked, foldersTotal } = state
-  const visible = Boolean(running || resumable || complete)
+  const download = !running && (complete || state.finished && (sets || folders))
+  status.textContent = confirmingReset ? t('confirmReset') :
+    download || state.text === t('readyToExport') ? '' : state.text
+  const visible = !confirmingReset && Boolean(running || resumable || download)
   byId('counts').hidden = !visible
   const { checked, total, label } = readingProgress(state)
-  byId('folder-count').hidden = discovering && foldersTotal == null
+  byId('folder-count').parentElement.hidden = discovering && foldersTotal == null
   byId('folder-count').textContent = discovering && foldersTotal != null
     ? checkedLabel('folderProgress', foldersChecked, foldersTotal)
     : t(folders === 1 ? 'folderOne' : 'folderMany', number.format(folders))
-  byId('set-count').hidden = discovering
-  byId('set-count').textContent = visible && !complete && total != null
+  byId('set-count').parentElement.hidden = discovering
+  byId('set-count').textContent = visible && !download && total != null
     ? checkedLabel(label, checked, total)
     : t(sets === 1 ? 'setOne' : 'setMany', number.format(sets))
-  renderProgress(byId('progress'), visible, checked, total)
-  exportCommand = running ? 'pause' : state.blocked ? 'open-quizlet' :
-    (complete || state.finished && (sets || folders)) ? 'download' : 'start'
+  renderProgress(byId('progress'), visible && !download, checked, total)
+  exportCommand = running ? 'pause' : download ? 'download' : state.blocked ? 'open-quizlet' : 'start'
   primary.textContent = t({ pause: 'pause', 'open-quizlet': 'openQuizlet', download: 'download',
     start: resumable ? 'resume' : 'exportButton' }[exportCommand])
   primary.disabled = busy || !state.canStart || state.pausing || Boolean(sync?.running && exportCommand === 'start')
@@ -96,22 +98,44 @@ const issueLabels = {
   shared: 'syncIssueShared',
   edited: 'syncIssueEdited',
 }
-const countLabels = {
-  created: 'syncCreated',
-  updated: 'syncUpdated',
-  unchanged: 'syncUnchanged',
-  conflict: 'syncConflicts',
-  skipped: 'syncSkipped',
+
+function showResult(result) {
+  const summary = byId('sync-counts')
+  const heading = byId('sync-heading')
+  summary.hidden = !result || !(result.sets || result.folders)
+  if (!result) {
+    heading.textContent = t('syncHeading')
+    return
+  }
+  const { created, updated, unchanged, skipped, conflict } = result
+  const label = created || updated ? 'syncComplete' : unchanged ? 'syncCurrent' :
+    skipped || conflict ? 'syncFailed' : 'syncEmpty'
+  heading.textContent = t(label)
+  for (const row of summary.children) {
+    const count = result[row.dataset.count]
+    row.hidden = !count
+    const kind = row.dataset.count === 'sets' ? 'set' : 'folder'
+    row.querySelector('b').textContent = t(kind + (count === 1 ? 'One' : 'Many'), number.format(count))
+  }
 }
 
 function renderSync() {
   const { username, email, running, pausing, blocked, canResume, canStart, phase, text, done, total, result } = sync
   const accounts = byId('accounts')
   accounts.hidden = !(username || email)
-  accounts.textContent = username && email ? t('syncAccounts', [username, email]) :
-    username ? t('syncFrom', username) : email ? t('syncTo', email) : ''
+  const from = byId('from')
+  const to = byId('to')
+  from.hidden = !username
+  to.hidden = !email
+  from.textContent = username ? '@' + username : ''
+  to.textContent = email || ''
+  accounts.querySelector('svg').toggleAttribute('hidden', !(username && email))
+  accounts.title = [username && t('syncFrom', username), email && t('syncTo', email)]
+    .filter(Boolean).join('\n')
 
-  syncStatus.textContent = text || (!username ? t('syncOwnLibrary') : !email ? t('syncQuizlySignIn') : '')
+  const completed = phase === 'complete' && result
+  showResult(completed)
+  syncStatus.textContent = completed ? '' : text || (!username ? (onQuizlet ? t('syncOwnLibrary') : '') : !email ? t('syncQuizlySignIn') : '')
   const progressVisible = Boolean(running || sync.resumable)
   const reading = byId('sync-reading')
   const scan = readingProgress(sync)
@@ -120,19 +144,6 @@ function renderSync() {
   renderProgress(byId('sync-progress'), progressVisible,
     phase === 'reading' ? scan.checked : done, phase === 'reading' ? scan.total : total)
 
-  const counts = byId('sync-counts')
-  counts.hidden = !(result && phase === 'complete')
-  if (result) {
-    counts.replaceChildren(...Object.entries(countLabels).map(([field, label]) => {
-      const row = document.createElement('div')
-      const term = document.createElement('dt')
-      term.textContent = t(label)
-      const value = document.createElement('dd')
-      value.textContent = number.format(result[field] ?? 0)
-      row.append(term, value)
-      return row
-    }))
-  }
   renderIssues(byId('sync-issues'), (result?.issues ?? []).map(({ title, path, reason }) => ({
     message: t(issueLabels[reason] || 'syncIssueUnavailable'),
     title, path,
@@ -147,8 +158,9 @@ function renderSync() {
     'sync-resume': 'resume',
     'sync-start': 'syncNow',
   }[syncCommand]
+  syncPrimary.hidden = onQuizlet && !username && !blocked && !running
   syncPrimary.textContent = t(label)
-  syncPrimary.classList.toggle('secondary', running)
+  syncPrimary.classList.toggle('secondary', Boolean(running))
   syncPrimary.disabled = busy || pausing || (syncCommand === 'sync-start' && !canStart) ||
     (['sync-start', 'sync-resume'].includes(syncCommand) && Boolean(state?.running))
   syncOpen.hidden = syncCommand === 'open-quizly' || !email || !result || running
@@ -186,6 +198,8 @@ function renderIssues(panel, issues, fallbackTitle) {
 function render() {
   if (state) renderExport()
   if (sync) renderSync()
+  const noExport = !state?.canStart && !state?.canReset && !state?.running && !state?.finished
+  document.querySelector('.export').hidden = Boolean(sync?.running || noExport)
 }
 
 async function request(command) {
@@ -262,15 +276,22 @@ async function refresh(command, label) {
 try {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   source = { id: tab?.id, url: tab?.url, windowId: tab?.windowId }
-  if (/^https:\/\/(?:[a-z0-9-]+\.)*quizlet\.com\//i.test(source.url || '')) {
+  onQuizlet = /^https:\/\/(?:[a-z0-9-]+\.)*quizlet\.com\//i.test(source.url || '')
+  if (onQuizlet) {
     status.textContent = t('detectingAccount')
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return
-    if (changes.exportStatus) refresh('status', status)
+    if (changes.exportStatus) {
+      refresh('status', status)
+      if (!changes.exportStatus.newValue?.state?.running) refresh('sync-status', syncStatus)
+    }
     if (changes.syncStatus) refresh('sync-status', syncStatus)
   })
-  await Promise.all([refresh('status', status), refresh('sync-status', syncStatus)])
+  const initial = await request('initial')
+  if (!pendingRefresh.status) state = initial.state
+  if (!pendingRefresh['sync-status']) sync = initial.sync
+  render()
 } catch (error) {
   status.textContent = error.message
   syncStatus.textContent = error.message

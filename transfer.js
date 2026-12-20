@@ -14,7 +14,7 @@ export async function transfer(data, send, onProgress = () => {}) {
     }
   }
 
-  const result = { created: 0, updated: 0, unchanged: 0, conflict: 0, skipped: 0, issues: [] }
+  const result = { sets: 0, folders: 0, created: 0, updated: 0, unchanged: 0, conflict: 0, skipped: 0, issues: [] }
   const resolved = new Set()
   const total = sets.length + folders.length
   let done = 0
@@ -34,8 +34,9 @@ export async function transfer(data, send, onProgress = () => {}) {
     }
     result[status]++
     if (status === 'conflict' || status === 'skipped') report(item.title, reason || 'invalidItem')
-    else if (kind === 'set') {
-      resolved.add(item.id)
+    else {
+      result[kind === 'set' ? 'sets' : 'folders']++
+      if (kind === 'set') resolved.add(item.id)
       if (reason) report(item.title, reason)
     }
     await onProgress({ done: ++done, total })

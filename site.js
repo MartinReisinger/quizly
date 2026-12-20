@@ -309,7 +309,7 @@
   const isUsername = (name) => typeof name === 'string' && /^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(name)
 
   function accountFromPage() {
-    const authenticatedKeys = /^(?:currentUser|loggedInUser|authenticatedUser|sessionUser)$/i
+    const authenticatedKeys = /^(?:currentUser|loggedInUser|authenticatedUser|sessionUser|viewer)$/i
     const script = document.getElementById('__NEXT_DATA__')
     if (script?.textContent.length < 3000000) {
       try {
@@ -340,17 +340,22 @@
   }
 
   function accountMenu() {
-    const actions = controls(document)
-    const settings = actions.find((el) => /^(?:settings|einstellungen|ajustes|paramètres|impostazioni)$/i.test(label(el)))
-    const signOut = settings && actions.find((el) =>
-      /^(?:log out|sign out|abmelden|cerrar sesión|déconnexion|esci)$/i.test(label(el)))
+    const signOut = controls(document).find(el =>
+      /^(?:log out|sign out|abmelden|ausloggen|cerrar sesión|déconnexion|esci)$/i.test(el.innerText?.trim() || label(el)) ||
+      el.matches('a[href="/logout"],a[href="/log-out"]'))
     if (!signOut) return null
 
-    for (let menu = settings.parentElement; menu && menu !== document.body; menu = menu.parentElement) {
-      if (!menu.contains(signOut)) continue
-      const username = menu.innerText.match(/^\s*([a-z0-9][a-z0-9_.-]{0,63})\s+(?=[^\s@]+@[^\s@]+\.[^\s@]+)/im)?.[1]
+    for (let menu = signOut.parentElement; menu && menu !== document.body; menu = menu.parentElement) {
+      if (menu.matches('main,[role="main"]')) break
+      const username = menu.innerText.match(/^\s*@?([a-z0-9][a-z0-9_.-]{0,63})\s+(?=[^\s@]+@[^\s@]+\.[^\s@]+)/im)?.[1]
       if (username) return { menu, username }
-      if (menu.matches('header,nav,main,[role="banner"]')) return null
+      // Inline name and email elements sometimes have no whitespace between them.
+      for (const email of menu.querySelectorAll('span,p,div,a')) {
+        if (email.childElementCount || !visible(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.innerText.trim())) continue
+        const name = email.previousElementSibling?.innerText.trim().replace(/^@/, '')
+        if (isUsername(name)) return { menu, username: name }
+      }
+      if (menu.matches('header,nav,[role="banner"]')) break
     }
     return null
   }
@@ -360,11 +365,13 @@
     const existing = accountFromPage() || accountMenu()?.username
     if (existing) return existing
 
-    const profileName = /^(?:profile(?: picture| image| photo| menu)?|account menu|profil(?:bild|foto|menü)?|kontomenü|foto de perfil|photo de profil|immagine del profilo)$/i
+    const profileName = /^(?:profile(?: picture| image| photo| menu)?|account menu|user menu|profile dropdown|profil(?:bild|foto|menü)?|kontomenü|benutzermenü|konto|foto de perfil|photo de profil|immagine del profilo)$/i
     const avatar = await until(() => {
       const named = [...document.querySelectorAll('button,[role="button"],[aria-haspopup],[aria-label],[title],img[alt]')]
         .find((el) => visible(el) && profileName.test(el.getAttribute('alt') || label(el)))
-      return named?.closest('button,[role="button"],[aria-haspopup]') || named
+      const menuButton = document.querySelector(
+        'header button[data-testid*="avatar" i], header button[data-testid*="profile" i], [role="banner"] button[data-testid*="avatar" i]')
+      return named?.closest('button,[role="button"],[aria-haspopup]') || named || (menuButton && visible(menuButton) && menuButton)
     }, 1400)
     if (!avatar || avatar.getAttribute('aria-expanded') === 'true') return accountMenu()?.username ?? null
 
@@ -378,11 +385,14 @@
     }
   }
 
+  let detectingAccount
   let taskRunning = false
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (sender.id !== chrome.runtime.id) return
     if (message.type === 'quizly-account') {
-      detectAccount().then((username) => reply({ username }), () => reply({ username: null }))
+      // Both popup sections request identity. Opening the avatar twice closes it again.
+      detectingAccount ??= detectAccount().finally(() => { detectingAccount = null })
+      detectingAccount.then((username) => reply({ username }), () => reply({ username: null }))
       return true
     }
     if (message.type !== 'read-quizlet') return

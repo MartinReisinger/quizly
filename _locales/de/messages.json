@@ -120,13 +120,13 @@
     "message": "Quizlet-Konto wird gesucht…"
   },
   "accountNotFound": {
-    "message": "Öffne Deine Bibliothek und dann Quizly erneut."
+    "message": "Quizlet-Konto nicht erkannt. Prüfe deine Anmeldung und versuche es erneut."
   },
   "syncHeading": {
     "message": "Mit Quizly synchronisieren"
   },
   "syncNow": {
-    "message": "Jetzt synchronisieren"
+    "message": "Synchronisieren"
   },
   "exportHeading": {
     "message": "JSON-Export"
@@ -138,10 +138,7 @@
     "message": "Synchronisierungsfortschritt"
   },
   "syncOwnLibrary": {
-    "message": "Öffne deine eigene Bibliothek in Quizlet, um dein Konto zu bestätigen."
-  },
-  "syncAccounts": {
-    "message": "Von @$1 auf Quizlet zu $2 auf Quizly"
+    "message": "Quizlet-Konto nicht erkannt. Prüfe deine Anmeldung und versuche es erneut."
   },
   "syncFrom": {
     "message": "Quizlet: @$1"
@@ -171,7 +168,7 @@
     "message": "Ordner werden gespeichert…"
   },
   "syncComplete": {
-    "message": "Synchronisierung abgeschlossen."
+    "message": "Synchronisierung erfolgreich"
   },
   "syncPaused": {
     "message": "Synchronisierung pausiert. Bereits gespeicherte Einträge bleiben in Quizly."
@@ -190,21 +187,6 @@
   },
   "syncUnavailable": {
     "message": "Die Verbindung wurde unterbrochen. Versuche es erneut, sobald du wieder online bist."
-  },
-  "syncCreated": {
-    "message": "Erstellt"
-  },
-  "syncUpdated": {
-    "message": "Aktualisiert"
-  },
-  "syncUnchanged": {
-    "message": "Unverändert"
-  },
-  "syncConflicts": {
-    "message": "Konflikte"
-  },
-  "syncSkipped": {
-    "message": "Übersprungen"
   },
   "syncUntitled": {
     "message": "Eintrag ohne Titel"
@@ -256,5 +238,14 @@
   },
   "ambiguousUpdate": {
     "message": "Erneut mit eigenen Trennzeichen exportieren."
+  },
+  "syncCurrent": {
+    "message": "Alles aktuell"
+  },
+  "syncEmpty": {
+    "message": "Nichts zu synchronisieren"
+  },
+  "syncFailed": {
+    "message": "Nichts synchronisiert"
   }
 }
