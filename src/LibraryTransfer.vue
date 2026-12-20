@@ -7,7 +7,7 @@ import { importQuizlet } from './quizletImport.js';
 import { libraryForExport, runLibraryImport } from './store.js';
 
 const props = defineProps({ user: Object, importOnly: Boolean });
-const emit = defineEmits(['busy', 'sign-in']);
+const emit = defineEmits(['busy', 'sign-in', 'continue']);
 const files = ref([]);
 const activity = ref('');
 const progress = ref(null);
@@ -146,7 +146,7 @@ async function downloadData() {
 </script>
 
 <template>
-  <div class="library-transfer">
+  <div class="library-transfer" :class="{ welcome: importOnly }">
     <section aria-labelledby="quizlet-import-heading">
       <div class="import-heading" :class="{ 'onboarding-heading': importOnly }">
         <component :is="importOnly ? 'h1' : 'h3'" id="quizlet-import-heading">
@@ -154,7 +154,8 @@ async function downloadData() {
         </component>
         <a href="https://github.com/MartinReisinger/quizly"
           target="_blank" rel="noopener noreferrer">
-          GitHub <ExternalLink :size="14" aria-hidden="true" />
+          {{ importOnly ? (de ? 'Chrome-Erweiterung auf GitHub' : 'Chrome extension on GitHub') : 'GitHub' }}
+          <ExternalLink :size="14" aria-hidden="true" />
         </a>
       </div>
       <template v-if="user">
@@ -162,10 +163,12 @@ async function downloadData() {
           ? 'Zum Importieren brauchst du eine Internetverbindung.'
           : 'Connect to the internet to import files.' }}</p>
         <label class="action file-picker" :class="{ disabled: activity || !online }">
-          <Upload aria-hidden="true" />{{ de ? 'JSON-Dateien auswählen' : 'Choose JSON files' }}
+          <Upload aria-hidden="true" />
+          <span v-if="importOnly && files.length" class="selection">{{ files.map(file => file.name).join(', ') }}</span>
+          <template v-else>{{ de ? 'JSON-Dateien auswählen' : 'Choose JSON files' }}</template>
           <input type="file" accept=".json,application/json" multiple :disabled="!!activity || !online" @change="selectFiles" />
         </label>
-        <ul v-if="files.length && !reports.length && !activity" class="transfer-files">
+        <ul v-if="!importOnly && files.length && !reports.length && !activity" class="transfer-files">
           <li v-for="(file, index) in files" :key="index">{{ file.name }}</li>
         </ul>
         <button v-if="files.length" type="button" class="action primary" :disabled="!!activity || !online" @click="importFiles">
@@ -209,6 +212,9 @@ async function downloadData() {
       <button v-else type="button" class="action" @click="emit('sign-in')">
         {{ de ? 'Zum Importieren anmelden' : 'Sign in to import' }}
       </button>
+      <button v-if="importOnly" :class="files.length ? 'skip' : 'action primary'" :disabled="!!activity" @click="emit('continue')">
+        {{ files.length ? (de ? 'Überspringen' : 'Skip') : (de ? 'Weiter' : 'Continue') }}
+      </button>
     </section>
     <section v-if="!importOnly" aria-labelledby="quizly-export-heading">
       <h3 id="quizly-export-heading">{{ de ? 'Quizly-Daten exportieren' : 'Export Quizly data' }}</h3>
@@ -231,7 +237,7 @@ async function downloadData() {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
-.library-transfer :is(h1, h3, h4, p) {
+.library-transfer :is(h3, h4, p) {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -255,15 +261,28 @@ async function downloadData() {
   text-underline-offset: 3px;
 }
 .onboarding-heading {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+  line-height: 1.48;
 }
-.onboarding-heading h1 {
-  font-size: 26px;
+.welcome .file-picker {
+  margin-top: 0;
 }
-.onboarding-heading a {
-  justify-self: start;
+.welcome .action,
+.welcome .transfer-counts {
+  justify-content: center;
+}
+.selection {
+  overflow-wrap: anywhere;
+}
+.skip {
+  margin-top: 12px;
+  padding: 12px;
+  color: var(--link);
+}
+.welcome .transfer-reports ul {
+  text-align: left;
 }
 .library-transfer p {
   font-size: 14px;

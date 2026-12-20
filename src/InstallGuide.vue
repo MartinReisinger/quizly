@@ -26,12 +26,13 @@ async function install() {
 </script>
 <template>
   <section class="install-guide">
+    <img v-if="onboarding" src="/icon.svg" width="56" alt="" />
     <h1>{{ de ? 'Quizly als App' : 'Quizly as an app' }}</h1>
     <p>
       {{
         de
-          ? 'Vom Home-Bildschirm starten, auch offline.'
-          : 'Launch from your Home Screen, even offline.'
+          ? 'Quizly offline öffnen'
+          : 'Open Quizly offline'
       }}
     </p>
     <p role="status" v-if="(installed && onboarding) || message">
@@ -50,11 +51,11 @@ async function install() {
   </section>
 </template>
 <style scoped>
-.install-guide {
+.install-guide:not(.onboarding-step) {
   max-width: 510px;
   margin: 0 auto;
 }
-.install-guide h1 {
+.install-guide:not(.onboarding-step) h1 {
   margin-top: 22px;
 }
 .action {

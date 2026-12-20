@@ -52,7 +52,8 @@ async function save() {
       >
         {{ initials(name.trim()) }}
       </button>
-      <h1>{{ de ? 'Wähle deinen Benutzernamen' : 'Choose your username' }}</h1>
+      <h1>{{ de ? 'Dein Benutzername' : 'Your username' }}</h1>
+      <p>{{ de ? '3 bis 20 Zeichen' : '3 to 20 characters' }}</p>
     </template>
     <div class="username-field">
       <button

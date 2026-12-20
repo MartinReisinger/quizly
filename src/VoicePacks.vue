@@ -1,7 +1,7 @@
 <script setup>
 import SheetGrip from './SheetGrip.vue';
 import { computed, ref } from 'vue';
-import { Check, CloudDownload, Trash2, X, AudioLines } from '@lucide/vue';
+import { Check, CloudDownload, Trash2, X } from '@lucide/vue';
 import { de } from './language.js';
 import { languages, packBytes } from './packs.js';
 import { packs, queueVoices, downloadVoice, removeVoice } from './speech.js';
@@ -30,13 +30,13 @@ function toggle(lang) {
 <template>
   <section class="voices">
     <template v-if="onboarding">
-      <AudioLines :size="36" color="var(--link)" />
-      <h1>{{ de ? 'Welche Sprachen lernst du?' : 'Which languages are you learning?' }}</h1>
+      <img src="/icon.svg" width="56" alt="" />
+      <h1>{{ de ? 'Deine Sprachen' : 'Your languages' }}</h1>
       <p>
         {{
           de
-            ? 'Für die Aussprache, auch offline.'
-            : 'For pronunciation, even offline.'
+            ? 'Wähle Stimmen für die Offline-Nutzung.'
+            : 'Choose voices for offline use.'
         }}
       </p>
     </template>
@@ -120,10 +120,6 @@ function toggle(lang) {
   </section>
 </template>
 <style scoped>
-.voices h1 {
-  margin-top: 16px;
-  max-width: 19em;
-}
 .voices h2 {
   margin-bottom: 6px;
 }
@@ -146,6 +142,11 @@ function toggle(lang) {
   font-weight: 600;
   position: relative;
   text-align: left;
+}
+@media (max-height: 700px) {
+  .onboarding-step .pack-list button {
+    padding-block: 11px;
+  }
 }
 .pack-list button + button {
   border-top: 1px solid var(--line);

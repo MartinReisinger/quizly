@@ -687,7 +687,7 @@ const count = (item) =>
         ><button v-else @click="sync">{{ t('Retry') }}</button>
       </div>
       <Transition name="screen" mode="out-in">
-        <InstallGuide v-if="showInstall" onboarding @done="finishInstall" />
+        <InstallGuide v-if="showInstall" class="onboarding-step" onboarding @done="finishInstall" />
         <section v-else-if="signingIn" class="signin">
           <img src="/icon.svg" width="56" alt="" />
           <h1>{{ de ? 'Willkommen bei Quizly' : 'Welcome to Quizly' }}</h1>
@@ -701,13 +701,11 @@ const count = (item) =>
         <section v-else-if="naming" class="signin" key="username">
           <Username :account="user" onboarding @done="finishNaming" />
         </section>
-        <div v-else-if="welcome && welcomeImport" class="onboarding-transfer" key="welcome-import">
-          <LibraryTransfer :user="user" import-only @busy="transferBusy = $event" />
-          <button class="action" :disabled="transferBusy" @click="finishWelcome">
-            {{ de ? 'Weiter' : 'Continue' }}
-          </button>
+        <div v-else-if="welcome && welcomeImport" class="onboarding-step onboarding-transfer" key="welcome-import">
+          <img src="/icon.svg" width="56" alt="" />
+          <LibraryTransfer :user="user" import-only @continue="finishWelcome" />
         </div>
-        <VoicePacks v-else-if="welcome" onboarding @done="finishVoiceSetup" />
+        <VoicePacks v-else-if="welcome" class="onboarding-step" onboarding @done="finishVoiceSetup" />
         <section v-else-if="page === 'profile'" key="profile">
           <header class="bar">
             <button class="circle" :aria-label="t('Back')" @click="go(previousPage)"><ArrowLeft /></button>
@@ -1341,13 +1339,3 @@ const count = (item) =>
     />
   </main>
 </template>
-<style scoped>
-.onboarding-transfer {
-  width: min(100%, 390px);
-  margin: clamp(32px, 12dvh, 136px) auto 0;
-}
-.onboarding-transfer > button {
-  justify-content: center;
-  margin-top: 24px;
-}
-</style>

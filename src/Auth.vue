@@ -228,13 +228,8 @@ onUnmounted(() => clearInterval(timer));
       </button>
     </form>
     <template v-else>
-      <p v-if="supported">
-        {{
-          de
-            ? 'Nächstes Mal mit Face ID anmelden.'
-            : 'Sign in with Face ID next time.'
-        }}
-      </p>
+      <p v-if="supported">{{ de ? 'Wähle deine Anmeldemethode' : 'Choose how to sign in' }}</p>
+      <p v-else-if="onboarding || secure">{{ de ? 'Lege ein Passwort fest' : 'Set a password to sign in' }}</p>
       <button v-if="supported" class="action primary" :disabled="busy" @click="usePasskey">
         <Fingerprint />{{ de ? 'Passkey hinzufügen' : 'Add passkey' }}
       </button>
@@ -248,7 +243,7 @@ onUnmounted(() => clearInterval(timer));
   </template>
   <form v-else-if="sent" @submit.prevent="verify">
     <p>
-      <template v-if="de">Code wurde an <strong>{{ email }}</strong> gesendet.</template>
+      <template v-if="de">Code an <strong>{{ email }}</strong> gesendet.</template>
       <template v-else>Code sent to <strong>{{ email }}</strong>.</template>
     </p>
     <div class="otp">
@@ -314,6 +309,9 @@ onUnmounted(() => clearInterval(timer));
       </div>
     </template>
     <form v-if="!account || recheck" @submit.prevent="byCode || recheck ? send() : login()">
+      <p v-if="onboarding">
+        {{ byCode ? (de ? 'Erstelle dein Konto' : 'Create your account') : (de ? 'Melde dich an' : 'Sign in to your account') }}
+      </p>
       <input
         v-if="!account"
         :key="byCode ? 'register' : 'login'"
@@ -412,7 +410,7 @@ onUnmounted(() => clearInterval(timer));
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(5px, 2vw, 10px);
   max-width: 350px;
-  margin: 24px auto 18px;
+  margin: 16px auto 18px;
 }
 .otp span {
   display: grid;

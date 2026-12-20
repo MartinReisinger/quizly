@@ -419,10 +419,10 @@ button.avatar {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--link);
 }
 .avatar.large {
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   margin: 0 auto;
-  font-size: 27px;
+  font-size: 22px;
 }
 .username-field {
   display: flex;
@@ -900,18 +900,40 @@ dialog[open]:is(.study-dialog, dialog) {
 .search input::placeholder {
   color: var(--muted);
 }
-.signin {
+.signin,
+.onboarding-step {
   width: min(100%, 390px);
-  margin: clamp(32px, 12dvh, 136px) auto 0;
+  margin: clamp(12px, min(12svh, 100svh - 630px), 136px) auto 0;
   text-align: center;
 }
-.signin h1 {
+.signin > img,
+.onboarding-step > img {
+  display: block;
+  margin: 0 auto;
+}
+.signin h1,
+.onboarding-step h1 {
   margin: 20px 0 8px;
   font-size: 26px;
 }
-.signin p {
+.signin p,
+.onboarding-step > p {
   margin: 0 auto 16px;
-  max-width: 310px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.signin p + .field,
+.signin p + .action {
+  margin-top: 0;
+}
+.signin label:has([autocomplete='new-password']) {
+  display: block;
+  color: var(--muted);
+  line-height: 1.48;
+}
+.signin label [autocomplete='new-password'] {
+  margin-top: 16px;
+  color: var(--text);
 }
 
 .resume-card {
