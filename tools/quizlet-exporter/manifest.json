@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Quizly",
   "description": "Sync Quizlet flashcards and folders to Quizly or export them as JSON.",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "icons": {
     "192": "icon.png"
   },

@@ -1,4 +1,5 @@
 <script setup>
+import { activityDates } from './activity.js';
 import { track, view } from './analytics.js';
 import SpeechConsent from './SpeechConsent.vue';
 import { resetToken } from './store.js';
@@ -193,12 +194,14 @@ function matches(item) {
     item.cards?.some((c) => c.term.toLowerCase().includes(q) || c.definition.toLowerCase().includes(q))
   );
 }
+const activity = computed(() => activityDates(items.value, state.value.prefs));
+const dateFormat = new Intl.DateTimeFormat(de ? 'de-AT' : 'en-US', { dateStyle: 'medium' });
 const listing = computed(() =>
   items.value.filter((i) =>
     page.value === 'folder'
       ? current.value?.sets.includes(i.id)
       : !hidden.value.has(i.id) && (!onlyMine.value || i.mine) && (tab.value === 'all' || i.kind === tab.value) && matches(i),
-  ),
+  ).sort((a, b) => activity.value.get(b.id) - activity.value.get(a.id)),
 );
 const speechConsent = ref();
 const settings = computed(() => state.value.prefs.settings ?? {});
@@ -647,15 +650,12 @@ if (!resetToken)
       else if (!user.value && !link && !settings.value.exampleDeleted) open(demo);
     })
     .catch(() => (error.value = 'Could not open device storage.'));
-const count = (item) =>
-  item.kind === 'set'
-    ? item.cards.length +
-      (de
-        ? item.cards.length === 1
-          ? ' Begriff'
-          : ' Begriffe'
-        : ' term' + (item.cards.length === 1 ? '' : 's'))
-    : items.value.filter((i) => item.sets.includes(i.id)).length + (de ? ' Lernsets' : ' sets');
+function count(item) {
+  const set = item.kind === 'set';
+  const n = set ? item.cards.length : items.value.filter((i) => item.sets.includes(i.id)).length;
+  const unit = set ? (de ? 'Begriff' : 'term') : (de ? 'Lernset' : 'set');
+  return n + ' ' + unit + (n === 1 ? '' : set && de ? 'e' : 's');
+}
 </script>
 <template>
   <main>
@@ -979,14 +979,16 @@ const count = (item) =>
             {{ needle ? (de ? 'Ergebnisse' : 'Results') : t('Recent') }}
           </h3>
           <button v-for="i in listing" :key="i.id" class="entry" @click="open(i)">
-            <span class="tile"><component :is="i.kind === 'set' ? Layers : Folder" /></span
-            ><span
-              >{{ i.title
-              }}<small
-                >{{ count(i) }}
-                <span class="by">{{ de ? 'von' : 'by' }} {{ i.mine ? t('you') : i.author }}</span></small
-              ></span
-            ><ChevronRight />
+            <span class="tile"><component :is="i.kind === 'set' ? Layers : Folder" /></span>
+            <span>
+              <span class="entry-title" :title="i.title">{{ i.title }}</span>
+              <small class="entry-details">
+                {{ count(i) }}
+                <span v-if="activity.get(i.id)" class="by">{{ dateFormat.format(activity.get(i.id)) }}</span>
+                <span v-else class="by">{{ de ? 'von' : 'by' }} {{ i.mine ? t('you') : i.author }}</span>
+              </small>
+            </span>
+            <ChevronRight />
           </button>
           <button v-if="showExample" class="entry sample" @click="open(demo)">
             <span class="tile"><BookOpen /></span

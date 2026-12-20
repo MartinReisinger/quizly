@@ -23,7 +23,9 @@ New items are private. Quizly identifies them by your Quizly account, Quizlet us
 
 When Quizlet changes, Quizly updates the matching item unless it was edited, deleted or shared in Quizly. This also protects sets shared through folders. A missing source item never deletes a Quizly item. Folder changes require all members to be available. Removing members also requires a verified membership count or an explicitly empty folder. Unchanged term and definition pairs keep their card IDs and progress. Edited pairs start fresh.
 
-Only exportable text is transferred. Images, audio and Quizlet study history are excluded. The extension requests custom separators to preserve line breaks and tabs when possible. For older tab-separated files, Quizly treats extra lines as continuations of the preceding definition when the card count matches. Review those line breaks after import. Such guesses cannot overwrite an existing set. Re-export if a card has a missing side or the count is inconsistent.
+Quizly imports the last activity date when Quizlet provides one. Sync again or reimport a file to add dates to previously imported sets. These dates are private and separate from Quizly study progress. Recent lists use the latest Quizly study time or Quizlet activity date, with undated items last. A folder uses the latest activity among its sets.
+
+Images, audio and individual Quizlet study sessions are excluded. The extension requests custom separators to preserve line breaks and tabs when possible. For older tab-separated files, Quizly treats extra lines as continuations of the preceding definition when the card count matches. Review those line breaks after import. Such guesses cannot overwrite an existing set. Re-export if a card has a missing side or the count is inconsistent.
 
 ## Data handling
 

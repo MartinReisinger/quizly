@@ -186,6 +186,23 @@ p {
   font-weight: 500;
   margin-top: 3px;
 }
+.entry-title,
+.entry-details {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 360px) {
+  .entry {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .entry-details .by {
+    margin-left: 3px;
+    padding-left: 7px;
+  }
+}
 .entry > svg,
 .modes :is(button, .tap-target) > svg:last-child {
   width: 18px;
@@ -1015,14 +1032,4 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background: var(--backdrop, none);
-}
-
-@media (pointer: coarse) {
-  html {
-    scrollbar-width: none;
-  }
-  html::-webkit-scrollbar,
-  ::-webkit-scrollbar {
-    display: none;
-  }
 }

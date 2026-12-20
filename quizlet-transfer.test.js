@@ -91,3 +91,37 @@ test('explicit separators preserve multiline fields and literal tabs without cha
   separators.row = separators.term
   assert.equal((await transfer(data, send)).skipped, 2)
 })
+
+test('repeat sync fills missing private activity dates without changing content or study progress', async (t) => {
+  const db = open(':memory:')
+  t.after(() => db.close())
+  const data = fixture()
+  const send = payload => save(db, 'sam', payload)
+  await transfer(data, send)
+  const [set] = library(db, 'sam').filter(i => i.kind === 'set')
+  const progress = JSON.stringify({ studiedAt: 12345, cards: {} })
+  db.prepare('INSERT INTO prefs VALUES(?,?,?)').run('sam', set.id, progress)
+  for (const day of ['2025-01-03', '2025-03-09', '2025-01-02', '2025-04-31', '2999-12-01', null]) {
+    data.sets[0].lastActivity = day
+    assert.equal((await transfer(data, send)).unchanged, 2)
+  }
+  const prefs = db.prepare('SELECT data FROM prefs WHERE user=? AND key=?')
+  assert.equal(prefs.get('sam', 'quizletActivity:' + set.id).data, '"2025-03-09"')
+  assert.equal(prefs.get('sam', set.id).data, progress)
+  assert.equal(prefs.get('other', 'quizletActivity:' + set.id), undefined)
+  assert.deepEqual(library(db, 'sam').find(i => i.id === set.id), set)
+})
+
+test('folders follow the most recent member, including Quizly study times and local Quizlet days', async () => {
+  const { activityDates } = await import('./src/activity.js')
+  const items = [
+    { kind: 'folder', id: 'group', sets: ['a', 'b', 'deleted'] },
+    { kind: 'set', id: 'a' }, { kind: 'set', id: 'b' }, { kind: 'set', id: 'c' },
+  ]
+  const prefs = { 'quizletActivity:a': '2025-06-02', 'quizletActivity:b': '2025-05-01' }
+  const dates = activityDates(items, prefs)
+  assert.equal(dates.get('group'), new Date(2025, 5, 2).getTime())
+  assert.equal(dates.get('c'), 0)
+  prefs.b = { studiedAt: new Date(2025, 5, 2, 15).getTime() }
+  assert.equal(activityDates(items, prefs).get('group'), prefs.b.studiedAt)
+})

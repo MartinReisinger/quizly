@@ -1,4 +1,4 @@
-// Shared by file import and the extension. Never send paths, activity dates or page errors.
+// Shared by file import and the extension. Never send paths or page errors.
 export async function transfer(data, send, onProgress = () => {}) {
   const { profile, sets, folders, issues = [] } = data ?? {}
   if (data?.format !== 2 || typeof profile !== 'string' ||
@@ -41,8 +41,8 @@ export async function transfer(data, send, onProgress = () => {}) {
     }
     await onProgress({ done: ++done, total })
   }
-  for (const { id, title, rawExport, count, separators } of sets) {
-    await submit('set', { id, title, rawExport, count, separators })
+  for (const { id, title, rawExport, count, separators, lastActivity } of sets) {
+    await submit('set', { id, title, rawExport, count, separators, lastActivity })
   }
   for (const { id, title, setIds, complete, membershipVerified, path } of folders) {
     const partial = complete === false || !Array.isArray(setIds) ||

@@ -96,7 +96,20 @@ function cardsWithIds(pairs, previous = []) {
   }))
 }
 
-function saveImport(db, user, { profile, kind, id, title, content, digest, multiline, membershipVerified }) {
+// Keep personal activity separate from shared content and Quizly study progress.
+function saveActivity(db, user, itemId, day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return
+  const time = Date.parse(day)
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== day) return
+  // Local calendar dates can already be tomorrow in UTC+14.
+  if (time > Date.now() + 14 * 3600000) return
+  db.prepare(`
+    INSERT INTO prefs(user,key,data) VALUES(?,?,?)
+    ON CONFLICT(user,key) DO UPDATE SET data=excluded.data WHERE excluded.data > prefs.data
+  `).run(user, 'quizletActivity:' + itemId, JSON.stringify(day))
+}
+
+function saveImport(db, user, { profile, kind, id, title, content, digest, multiline, membershipVerified }, lastActivity) {
   const mapping = db.prepare(
     'SELECT itemId,digest,version FROM quizlet_imports WHERE user=? AND profile=? AND kind=? AND sourceId=?',
   )
@@ -127,7 +140,10 @@ function saveImport(db, user, { profile, kind, id, title, content, digest, multi
     const incoming = new Set(sets)
     if (previous.sets.some(key => !incoming.has(key))) return skipped('incompleteFolder')
   }
-  if (existing?.digest === digest) return { status: 'unchanged' }
+  if (existing?.digest === digest) {
+    if (kind === 'set') saveActivity(db, user, existing.itemId, lastActivity)
+    return { status: 'unchanged' }
+  }
   if (previous && multiline) return skipped('ambiguousUpdate')
   if (previous && previous.access !== 'private') return skipped('shared')
   if (existing && kind === 'set' && db.prepare(`
@@ -153,6 +169,7 @@ function saveImport(db, user, { profile, kind, id, title, content, digest, multi
     INSERT INTO quizlet_imports(user,profile,kind,sourceId,itemId,digest,version) VALUES(?,?,?,?,?,?,?)
     ON CONFLICT(user,profile,kind,sourceId) DO UPDATE SET digest=excluded.digest,version=excluded.version
   `).run(user, profile, kind, id, item.id, digest, version)
+  if (kind === 'set') saveActivity(db, user, item.id, lastActivity)
   if (multiline) return { status: 'created', reason: 'reviewLineBreaks' }
   return { status: existing ? 'updated' : 'created' }
 }
@@ -162,7 +179,7 @@ export function importQuizlet(db, user, payload) {
   if (source.status) return source
   db.exec('BEGIN IMMEDIATE')
   try {
-    const result = saveImport(db, user, source)
+    const result = saveImport(db, user, source, payload.item.lastActivity)
     db.exec('COMMIT')
     return result
   } catch (error) {
