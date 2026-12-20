@@ -630,7 +630,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="study" :aria-label="learn ? text('Learn', 'Lernen') : text('Flashcards', 'Karteikarten')">
+  <section
+    class="study"
+    :class="{ 'flashcard-study': !learn }"
+    :aria-label="learn ? text('Learn', 'Lernen') : text('Flashcards', 'Karteikarten')"
+  >
     <header class="study-header">
       <button
         class="icon-button"
@@ -1247,8 +1251,11 @@ onBeforeUnmount(() => {
   display: grid;
   align-content: start;
   gap: 24px;
-  min-height: calc(100dvh - 40px);
   padding-block: 4px 28px;
+}
+
+.study:not(.flashcard-study) {
+  min-height: calc(100dvh - 40px);
 }
 
 .study-header {
@@ -2024,6 +2031,15 @@ onBeforeUnmount(() => {
     top: 10px;
     right: 10px;
     left: 10px;
+  }
+}
+@media (max-height: 650px) {
+  .flashcard-study {
+    gap: 14px;
+    padding-bottom: 0;
+  }
+  .flashcard-study .flashcard {
+    min-height: 46dvh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
