@@ -10,7 +10,15 @@ A flashcard web app with offline sync and on-device text-to-speech. It runs at
 
 ## Quizly extension for Chrome
 
+<p align="center">
+  <img src="docs/quizly-extension.png" width="340" alt="Quizly Chrome extension after syncing 8 folders and 42 sets, with options to sync again, open Quizly or export JSON" />
+</p>
+
 [Download Quizly.zip from GitHub Releases](https://github.com/MartinReisinger/quizly/releases/latest/download/Quizly.zip) to export your Quizlet sets and folders or sync them to Quizly.
+
+**Disclaimer**
+
+Quizly is an independent project with no affiliation to Quizlet. By using this extension, you are responsible for reviewing and complying with [Quizlet’s Terms of Service](https://quizlet.com/tos). Use of this extension is at your own discretion and risk. We cannot guarantee that its use will have no impact on your Quizlet account.
 
 1. Unzip the file and keep the **Quizly** folder on your computer.
 2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
