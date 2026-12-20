@@ -253,7 +253,10 @@ watchEffect((onCleanup) => {
   for (const [key, value] of Object.entries(colors)) root.style.setProperty('--' + key, value);
   root.classList.toggle('light', light);
   // iOS ignores fixed background attachment, so the gradient is a fixed layer (html::before).
-  const top = `color-mix(in srgb, ${colors.bg}, ${colors.accent} ${light ? 18 : 24}%)`;
+  const top = blackBackground.value
+    ? colors.bg
+    : `color-mix(in srgb, ${colors.bg}, ${colors.accent} ${light ? 18 : 24}%)`;
+  root.style.setProperty('--background-top', top);
   document.body.style.background = 'transparent';
   // Safari exposes the root behind its bottom toolbar, beyond the fixed gradient.
   root.style.backgroundColor = colors.bg;
@@ -272,7 +275,7 @@ watchEffect((onCleanup) => {
     '--backdrop',
     blackBackground.value
       ? 'none'
-      : `radial-gradient(85% 20% at 90% 20%, color-mix(in srgb, ${colors.bg}, ${colors.icon} ${light ? 15 : 17}%), transparent), linear-gradient(180deg, ${top} 0%, ${colors.bg} 75%)`,
+      : `radial-gradient(85% 20% at 90% 20%, color-mix(in srgb, ${colors.bg}, ${colors.icon} ${light ? 15 : 17}%), transparent), linear-gradient(180deg, var(--background-top) 0%, ${colors.bg} 75%)`,
   );
   document.querySelector('meta[name=theme-color]').content = colors.bg;
 });
@@ -662,6 +665,7 @@ function count(item) {
 </script>
 <template>
   <main>
+    <div v-if="!installed" class="browser-top-background" aria-hidden="true"></div>
     <div v-if="error" class="notice" role="alert" @click="error = ''">{{ t(error) }} <X :size="16" /></div>
     <div v-if="download || speechStatus" class="voice-status" role="status">
       <template v-if="download">

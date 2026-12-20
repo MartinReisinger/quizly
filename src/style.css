@@ -1033,3 +1033,20 @@ html::before {
   pointer-events: none;
   background: var(--backdrop, none);
 }
+
+.browser-top-background {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  /* Safari can extend a fixed, solid background behind its status bar. */
+  .browser-top-background {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: max(8px, env(safe-area-inset-top));
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--background-top);
+  }
+}
