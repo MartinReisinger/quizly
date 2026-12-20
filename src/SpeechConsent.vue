@@ -37,8 +37,8 @@ defineExpose({ request });
     <p>
       {{
         de
-          ? 'Quizly erzeugt die Sprachausgabe mit KI direkt auf deinem Gerät. Das kann mehr Akku verbrauchen und dein Gerät erwärmen.'
-          : 'Quizly uses AI on your device to generate speech. This can use more battery and make your device warm.'
+          ? 'Quizly erzeugt die Sprachausgabe mit KI direkt auf deinem Gerät. Das verbraucht mehr Akku und macht dein Gerät warm.'
+          : 'Quizly uses AI on your device to generate speech. This uses more battery and warms up your device.'
       }}
       <template v-if="prepare">
         {{ de ? 'Die Aussprache wird auch für Karten vorbereitet, die du dir nicht anhörst.' : 'Quizly also prepares audio for cards you never play.' }}
