@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Quizly heat map preview</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      body { margin: 0; min-height: 100vh; background: var(--bg); }
+      main { pointer-events: none; }
+      .search { height: 46px; }
+      .study-demo { display: grid; gap: 24px; padding-top: 4px; }
+      .study-demo .bar { margin: 0; }
+      .study-demo h1 { text-align: center; font-size: clamp(1.12rem, 3.5vw, 1.4rem); }
+      .study-demo .resume-bar { margin: 0; }
+      .study-demo .preview { height: clamp(320px, 58dvh, 590px); }
+      .study-demo .preview .face { border-width: 1px; border-radius: 29px; }
+      .study-demo .question { display: grid; gap: 12px; padding-top: 20px; }
+      .study-controls { display: flex; justify-content: center; gap: 12px; }
+      @media (max-width: 420px) {
+        .study-demo { gap: 19px; }
+        .study-demo .question { padding-top: 10px; }
+      }
+      @media (max-height: 650px) {
+        .flashcard-demo { gap: 14px; }
+        .flashcard-demo .preview { height: 46dvh; }
+      }
+      .study-demo .question h2 { margin-bottom: 25px; }
+      .study-demo .choice { padding: 15px 16px; border: 2.5px solid var(--line); border-radius: 18px; }
+      .demo-label { position: fixed; bottom: 8px; right: 8px; padding: 4px 8px; border-radius: 8px;
+        background: var(--bg); color: var(--muted); font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <main>HEATMAP_CONTENT</main>
+    <small class="demo-label">Example layout</small>
+  </body>
+</html>

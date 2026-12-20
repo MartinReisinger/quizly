@@ -50,3 +50,7 @@ new, empty account. Server backups and copies already downloaded to other device
 
 The app sends usage events to a self-hosted Umami instance and error reports without secrets or free
 text to a self-hosted GlitchTip instance.
+
+In Umami, the Library, Folder, Set, Flashcards and Learn heat maps display a static Quizly
+example for the selected screen. The examples contain sample content and load without an account.
+The overlay uses rounded tap positions, so its alignment can vary with the original screen layout.

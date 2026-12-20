@@ -5,11 +5,13 @@ import { createReadStream, statSync, readFileSync, readdirSync } from 'node:fs'
 import { extname } from 'node:path'
 import { open, library, save, check, deleteAccount, rename, setHue } from './library.js'
 import { importQuizlet } from './quizlet-import.js'
+import { heatmapPreview } from './heatmap-preview.js'
 const { DB = './quizly.sqlite', PORT = 3000 } = process.env
 if (!process.env.RESEND_API_KEY) throw Error('Set RESEND_API_KEY')
 const db = open(DB)
 const files = new Set(readdirSync('dist', { recursive: true }))
 const auth = createAuth(db)
+const heatmapTemplate = readFileSync('dist/heatmap-preview.html', 'utf8')
 createServer(async (req, res) => {
   const url = new URL(req.url, origin)
   const path = url.pathname
@@ -27,6 +29,15 @@ createServer(async (req, res) => {
     if (res.statusCode >= 500) sendError(failure, path.startsWith('/api/auth/') ? 'auth' : path === '/api' ? 'library' : 'server', true)
   })
   try {
+    const preview = heatmapPreview(path)
+    if (preview && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors https://umami.martindev.at; base-uri 'none'; form-action 'none'",
+      )
+      return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+        .end(heatmapTemplate.replace('HEATMAP_CONTENT', () => preview))
+    }
     if (path === '/health') return json({ ok: true })
     const headers = new Headers()
     for (const key of [
