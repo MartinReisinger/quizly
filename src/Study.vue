@@ -22,6 +22,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
   RotateCcw,
   Settings,
   Star,
@@ -92,6 +94,8 @@ const missed = ref([]);
 const index = ref(0);
 const round = ref(1);
 const flipped = ref(false);
+const autoplay = ref(false);
+let advanceTimer;
 const feedback = ref(null);
 const written = ref('');
 const retyped = ref('');
@@ -292,9 +296,32 @@ function restart() {
   closeDialog();
 }
 
+function pauseAutoplay() {
+  if (!autoplay.value) return;
+  autoplay.value = false;
+  clearTimeout(advanceTimer);
+  stopSpeech();
+}
+
+function toggleAutoplay() {
+  if (autoplay.value) return pauseAutoplay();
+  autoplay.value = true;
+  speak(flipped.value ? answerKey.value : promptKey.value);
+}
+
+function finishSide(played) {
+  if (!played) return pauseAutoplay();
+  advanceTimer = setTimeout(() => {
+    if (!flipped.value) flipped.value = true;
+    else if (index.value + 1 < queue.value.length) advance();
+    else pauseAutoplay();
+  }, 450);
+}
+
 function speak(side) {
+  clearTimeout(advanceTimer);
   if (!card.value) return stopSpeech();
-  if (!options.value.speech)
+  if (!options.value.speech && !autoplay.value)
     return playPreview(props.deck, card.value, side, options.value.speed, props.prepareAudio);
   const upcoming = [];
   if (side === promptKey.value) upcoming.push([card.value, answerKey.value]);
@@ -306,7 +333,7 @@ function speak(side) {
     const answerSide = directions[(retry < 0 ? position : retry) % directions.length] || 'definition';
     upcoming.push([next, answerSide === 'term' ? 'definition' : 'term'], [next, answerSide]);
   }
-  pronounce(props.deck, card.value, [side], options.value.speed, upcoming);
+  pronounce(props.deck, card.value, [side], options.value.speed, upcoming, autoplay.value ? finishSide : undefined);
 }
 
 function speakCurrent() {
@@ -502,6 +529,7 @@ function onKeydown(event) {
 }
 
 function openDialog(kind) {
+  pauseAutoplay();
   dialogKind.value = kind;
 
   if (kind === 'settings') haptic();
@@ -542,25 +570,29 @@ function toggleShuffle() {
 }
 
 function closeStudy() {
+  pauseAutoplay();
   haptic();
   emit('close');
 }
 
 watch(leaving, (active) => {
-  if (active) stopPlayback();
+  if (active) {
+    clearTimeout(advanceTimer);
+    stopPlayback();
+  }
 });
 watch(
   [
     card,
     promptKey,
-    () => options.value.speech && flipped.value,
+    flipped,
     () => options.value.speech,
     () => props.prepareAudio,
     dialogKind,
     summary,
   ],
   () => {
-    if (options.value.speech && !dialogKind.value && !summary.value) {
+    if ((options.value.speech || autoplay.value) && !dialogKind.value && !summary.value) {
       speak(flipped.value ? answerKey.value : promptKey.value);
     } else {
       stopSpeech();
@@ -591,6 +623,7 @@ onMounted(() => {
   followProgress();
 });
 onBeforeUnmount(() => {
+  clearTimeout(advanceTimer);
   window.removeEventListener('keydown', onKeydown);
   stopSpeech();
 });
@@ -850,6 +883,15 @@ onBeforeUnmount(() => {
           @click="move(-1)"
         >
           <ChevronLeft />
+        </button>
+        <button
+          class="icon-button autoplay"
+          type="button"
+          :aria-label="autoplay ? text('Pause autoplay', 'Wiedergabe pausieren') : text('Start autoplay', 'Automatisch abspielen')"
+          @click="toggleAutoplay"
+        >
+          <Pause v-if="autoplay" :size="19" fill="currentColor" />
+          <Play v-else :size="19" fill="currentColor" />
         </button>
         <button
           class="icon-button"
@@ -1241,10 +1283,14 @@ onBeforeUnmount(() => {
   border-color: var(--line);
 }
 
-.icon-button:hover:not(:disabled),
+.icon-button:not(.autoplay):hover:not(:disabled),
 .quiet-icon:hover {
   background: var(--surface);
   color: var(--link);
+}
+.icon-button.autoplay {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .icon-button:disabled {
   opacity: 0.38;

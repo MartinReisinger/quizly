@@ -275,15 +275,16 @@ export function playPreview(deck, card, side, speed, preheat) {
   return pronounce(deck, card, [side], speed, upcoming)
 }
 
-export async function pronounce(deck, card, sides, speed = 1, upcoming = []) {
+export async function pronounce(deck, card, sides, speed = 1, upcoming = [], onFinish) {
   stopPlayback()
   const job = generation
   foregroundJob = job
   try {
     unlockAudio()
     let nextStart = 0
-    for (const side of sides) {
-      if (!card[side]) continue
+    const audible = sides.filter((side) => card[side])
+    if (!audible.length) return onFinish?.(false)
+    for (const [index, side] of audible.entries()) {
       const audio = await audioFor(deck, card, side, speed, false)
       if (!audio || job !== generation) return
       speechStatus.value = ''
@@ -293,15 +294,20 @@ export async function pronounce(deck, card, sides, speed = 1, upcoming = []) {
       source.buffer = buffer
       source.connect(ctx.destination)
       playing.add(source)
-      source.onended = () => playing.delete(source)
+      source.onended = () => {
+        playing.delete(source)
+        // Stopping a source also fires ended. Only natural completion advances cards.
+        if (job === generation && index === audible.length - 1) onFinish?.(true)
+      }
       const start = Math.max(ctx.currentTime, nextStart)
       source.start(start)
-      if (side === sides[0]) track('speech.played')
+      if (index === 0) track('speech.played')
       nextStart = start + buffer.duration + 0.15
     }
     void prepare(deck, upcoming, speed, job)
   } catch (e) {
     if (job !== generation) return
+    onFinish?.(false)
     console.warn('Pocket TTS', e.message)
     speechStatus.value = de
       ? 'Aussprache nicht verfügbar. Sprachpakete in den Einstellungen prüfen.'

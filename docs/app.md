@@ -24,6 +24,10 @@ Open a set and pick a mode.
 **Flashcards** remembers the last mode per set. Browse, basic sorting and spaced repetition keep
 their own card order and position. Stars are shared across modes.
 
+In Browse, press Play between the arrows to hear the visible side, flip to the answer and continue
+through the deck. Playback stops on the last answer. Pause keeps your place, and Play reads the
+current side again. Autoplay leaves your text-to-speech preference unchanged.
+
 In spaced repetition, drag a card sideways to rate it. Past 13% of the card width the first rating
 applies, past 38% the second. From far left to far right the next review is in 1 minute, 5 minutes,
 10 minutes or at least 4 days. The back button beside Show answer undoes the last rating.

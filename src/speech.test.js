@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { packs, playPreview, preparePreview, pronounce, clearAccountAudio } from './speech.js'
+import { packs, playPreview, preparePreview, pronounce, stopPlayback, clearAccountAudio } from './speech.js'
 
-test('speech renders the upcoming sides silently and reuses them at playback speed', async () => {
+test('speech renders the upcoming sides silently and reuses them at playback speed', async (t) => {
   const renders = [],
     played = []
   globalThis.window = globalThis
@@ -19,7 +19,7 @@ test('speech renders the upcoming sides silently and reuses them at playback spe
       return {
         connect() {},
         start() {
-          played.push(1)
+          played.push(this)
         },
         stop() {},
       }
@@ -74,5 +74,20 @@ test('speech renders the upcoming sides silently and reuses them at playback spe
   await previewDone
   assert.deepEqual(renders.slice(16), ['five', 2, 'fifth', 2])
   assert.equal(played.length, 8)
+  await t.test('only natural completion of the last side signals autoplay', async () => {
+    const finished = []
+    const done = (played) => finished.push(played)
+    await pronounce(deck, fifth, ['term'], 2, [], done)
+    const stopped = played.at(-1)
+    stopPlayback()
+    await pronounce(deck, fifth, ['term', 'definition'], 2, [], done)
+    stopped.onended()
+    played.at(-2).onended()
+    assert.deepEqual(finished, [])
+    played.at(-1).onended()
+    assert.deepEqual(finished, [true])
+    await pronounce(deck, {}, ['term'], 2, [], done)
+    assert.deepEqual(finished, [true, false])
+  })
   await clearAccountAudio()
 })
