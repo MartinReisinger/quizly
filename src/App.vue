@@ -246,25 +246,28 @@ function toggleBlack(enabled) {
 function theme(value) {
   preference('settings', { ...settings.value, blackBackground: blackBackground.value, foreground: value });
 }
-let edgeColors = ['#000', '#000'];
-function updateEdge() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-  document.documentElement.style.backgroundColor = `color-mix(in srgb, ${edgeColors[0]}, ${edgeColors[1]} ${Math.round(progress * 100)}%)`;
-}
-addEventListener('scroll', updateEdge, { passive: true });
-watchEffect(() => {
+watchEffect((onCleanup) => {
   const root = document.documentElement;
   const light = scheme.value === 'light';
   const colors = palette(foreground.value, light, blackBackground.value);
   for (const [key, value] of Object.entries(colors)) root.style.setProperty('--' + key, value);
   root.classList.toggle('light', light);
   // iOS ignores fixed background attachment, so the gradient is a fixed layer (html::before).
-  // The root color only shows during overscroll: the top tint above, the plain color below.
   const top = `color-mix(in srgb, ${colors.bg}, ${colors.accent} ${light ? 18 : 24}%)`;
   document.body.style.background = 'transparent';
-  edgeColors = blackBackground.value ? [colors.bg, colors.bg] : [top, colors.bg];
-  updateEdge();
+  // Safari exposes the root behind its bottom toolbar, beyond the fixed gradient.
+  root.style.backgroundColor = colors.bg;
+  if (installed.value && !blackBackground.value) {
+    // Standalone windows can still match the overscroll tint at either end.
+    function updateEdge() {
+      const max = root.scrollHeight - innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      root.style.backgroundColor = `color-mix(in srgb, ${top}, ${colors.bg} ${Math.round(progress * 100)}%)`;
+    }
+    updateEdge();
+    addEventListener('scroll', updateEdge, { passive: true });
+    onCleanup(() => removeEventListener('scroll', updateEdge));
+  }
   root.style.setProperty(
     '--backdrop',
     blackBackground.value
