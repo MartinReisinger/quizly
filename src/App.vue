@@ -816,7 +816,7 @@ const count = (item) =>
           @close="go('set')"
         />
         <section v-else-if="page === 'library' || page === 'folder'" :key="page">
-          <header class="bar">
+          <header class="bar" :class="{ 'folder-controls': page === 'folder' }">
             <button v-if="page === 'folder'" class="circle" :aria-label="t('Back')" @click="home">
               <ArrowLeft />
             </button>
@@ -841,7 +841,6 @@ const count = (item) =>
                 <X :size="19" />
               </button>
             </div>
-            <h1 v-else>{{ current.title }}</h1>
             <button v-if="page === 'library'" class="circle" :aria-label="t('Settings')" @click="profile">
               <span v-if="user" class="avatar fill" :style="avatarStyle(user.hue)">{{
                 initials(user.name)
@@ -867,7 +866,8 @@ const count = (item) =>
               <Plus />
             </button>
           </header>
-          <nav v-if="page === 'library'" class="tabs">
+          <h1 v-if="page === 'folder'" class="folder-title">{{ current.title }}</h1>
+          <nav v-else class="tabs">
             <button v-if="user" :aria-pressed="mineOnly" @click="mineOnly = !mineOnly">
               {{ de ? 'Nur meine' : 'Mine only' }}
             </button>

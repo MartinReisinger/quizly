@@ -79,6 +79,16 @@ main {
   margin-bottom: 26px;
   gap: 10px;
 }
+.folder-controls {
+  margin-bottom: 16px;
+}
+.folder-controls > :first-child {
+  margin-right: auto;
+}
+.folder-title {
+  margin-bottom: 20px;
+  text-wrap: balance;
+}
 .bar h1,
 .bar h2,
 .grow,
