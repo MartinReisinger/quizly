@@ -1,0 +1,22 @@
+services:
+  app:
+    image: ghcr.io/martinreisinger/quizlet:${DEPLOY_COMMIT:?}
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:3038:3000"
+    volumes:
+      - ./data:/data
+      - ./tts:/models:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: local

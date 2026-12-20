@@ -1,0 +1,27 @@
+{
+  "name": "quizly",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "build": "vite build && node worker.js",
+    "test": "node --test",
+    "start": "node --env-file-if-exists=.env server.js",
+    "verify": "pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@huggingface/tokenizers": "^0.2.0",
+    "@lucide/vue": "^1.94.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "idb-keyval": "^6.3.0",
+    "onnxruntime-web": "^1.31.1",
+    "vite": "^8.4.4",
+    "vue": "^3.5.48"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.30",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "web-vitals": "^6.2.3"
+  }
+}
