@@ -1,0 +1,260 @@
+{
+  "openLibrary": {
+    "message": "Open Quizlet to export."
+  },
+  "progress": {
+    "message": "Export progress"
+  },
+  "exportButton": {
+    "message": "Export"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "openQuizlet": {
+    "message": "Open Quizlet"
+  },
+  "download": {
+    "message": "Download JSON"
+  },
+  "reopen": {
+    "message": "Reopen Quizly."
+  },
+  "folderOne": {
+    "message": "$1 folder"
+  },
+  "folderMany": {
+    "message": "$1 folders"
+  },
+  "setOne": {
+    "message": "$1 set"
+  },
+  "setMany": {
+    "message": "$1 sets"
+  },
+  "ready": {
+    "message": "Ready to download."
+  },
+  "readyWithIssues": {
+    "message": "Ready to download. Review flagged items."
+  },
+  "paused": {
+    "message": "Export paused."
+  },
+  "readyToExport": {
+    "message": "Export your Quizlet library."
+  },
+  "starting": {
+    "message": "Starting export…"
+  },
+  "findingSets": {
+    "message": "Finding sets…"
+  },
+  "findingFolders": {
+    "message": "Finding folders…"
+  },
+  "readingFolder": {
+    "message": "Folder: $1"
+  },
+  "exporting": {
+    "message": "Exporting: $1"
+  },
+  "pausing": {
+    "message": "Pausing…"
+  },
+  "needsAttention": {
+    "message": "Quizlet needs your attention."
+  },
+  "resumeAfterCheck": {
+    "message": "Resume after checking Quizlet."
+  },
+  "tabClosed": {
+    "message": "Quizlet tab closed."
+  },
+  "loadTimeout": {
+    "message": "Quizlet did not load."
+  },
+  "noFolderLinks": {
+    "message": "No folder links found."
+  },
+  "noSetLinks": {
+    "message": "No set links found."
+  },
+  "paginationStopped": {
+    "message": "Quizlet stopped loading more items."
+  },
+  "noExportAction": {
+    "message": "Export unavailable"
+  },
+  "noExportText": {
+    "message": "The export contained no text."
+  },
+  "issueOne": {
+    "message": "$1 issue"
+  },
+  "issueMany": {
+    "message": "$1 issues"
+  },
+  "noExports": {
+    "message": "No sets exported."
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "confirmReset": {
+    "message": "Clear saved cards, folders, and issues?"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "pauseBeforeReset": {
+    "message": "Pause the export before resetting."
+  },
+  "resetProfileChanged": {
+    "message": "Reopen Quizly to reset this export."
+  },
+  "detectingAccount": {
+    "message": "Finding your Quizlet account…"
+  },
+  "accountNotFound": {
+    "message": "Open Your library, then reopen Quizly."
+  },
+  "syncHeading": {
+    "message": "Sync to Quizly"
+  },
+  "syncNow": {
+    "message": "Sync now"
+  },
+  "exportHeading": {
+    "message": "JSON export"
+  },
+  "syncChecking": {
+    "message": "Checking your accounts…"
+  },
+  "syncProgress": {
+    "message": "Sync progress"
+  },
+  "syncOwnLibrary": {
+    "message": "Open your own library on Quizlet to verify your account."
+  },
+  "syncAccounts": {
+    "message": "From @$1 on Quizlet to $2 on Quizly"
+  },
+  "syncFrom": {
+    "message": "Quizlet: @$1"
+  },
+  "syncTo": {
+    "message": "Quizly: $1"
+  },
+  "openQuizly": {
+    "message": "Open Quizly"
+  },
+  "signInQuizly": {
+    "message": "Sign in to Quizly"
+  },
+  "syncStarting": {
+    "message": "Starting sync…"
+  },
+  "syncBusy": {
+    "message": "Pause the current job before starting another."
+  },
+  "syncReading": {
+    "message": "Reading your Quizlet library…"
+  },
+  "syncSavingSets": {
+    "message": "Saving sets…"
+  },
+  "syncSavingFolders": {
+    "message": "Saving folders…"
+  },
+  "syncComplete": {
+    "message": "Sync complete."
+  },
+  "syncPaused": {
+    "message": "Sync paused. Items already saved remain in Quizly."
+  },
+  "syncQuizletClosed": {
+    "message": "Reopen Quizlet to resume syncing."
+  },
+  "syncQuizlyClosed": {
+    "message": "Reopen Quizly to resume syncing."
+  },
+  "syncQuizlySignIn": {
+    "message": "Sign in with your password or passkey, then reopen this popup."
+  },
+  "syncAccountsChanged": {
+    "message": "An account changed. Verify both accounts before starting a new sync."
+  },
+  "syncUnavailable": {
+    "message": "Connection interrupted. Try again when you’re back online."
+  },
+  "syncCreated": {
+    "message": "Created"
+  },
+  "syncUpdated": {
+    "message": "Updated"
+  },
+  "syncUnchanged": {
+    "message": "Unchanged"
+  },
+  "syncConflicts": {
+    "message": "Conflicts"
+  },
+  "syncSkipped": {
+    "message": "Skipped"
+  },
+  "syncUntitled": {
+    "message": "Untitled item"
+  },
+  "syncIssueInvalid": {
+    "message": "Quizly could not accept this item."
+  },
+  "syncIssueFormat": {
+    "message": "Quizlet export format could not be read."
+  },
+  "syncIssueCount": {
+    "message": "The exported card count differs from Quizlet’s count."
+  },
+  "syncIssueIncompleteExport": {
+    "message": "The item could not be read on Quizlet."
+  },
+  "syncFolderIncomplete": {
+    "message": "Could not read the full Quizlet folder."
+  },
+  "syncIssueMember": {
+    "message": "A set in this folder is missing from Quizly."
+  },
+  "syncIssueDeleted": {
+    "message": "Deleted in Quizly after import."
+  },
+  "syncIssueShared": {
+    "message": "Shared in Quizly."
+  },
+  "syncIssueEdited": {
+    "message": "Edited in Quizly."
+  },
+  "syncIssueUnavailable": {
+    "message": "The item could not be synced."
+  },
+  "folderProgress": {
+    "message": "$1 of $2 folders checked"
+  },
+  "setProgress": {
+    "message": "$1 of $2 sets checked"
+  },
+  "importRejected": {
+    "message": "Quizly could not save this item."
+  },
+  "syncRestart": {
+    "message": "Start over"
+  },
+  "reviewLineBreaks": {
+    "message": "Imported. Review line breaks."
+  },
+  "ambiguousUpdate": {
+    "message": "Export again with custom separators."
+  }
+}

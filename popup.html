@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quizly</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icon.png" alt="" width="34" height="34">
+      <h1>Quizly</h1>
+    </header>
+    <section class="sync" aria-labelledby="sync-heading">
+      <h2 id="sync-heading" data-message="syncHeading">Sync to Quizly</h2>
+      <p class="accounts" id="accounts" hidden></p>
+      <p class="status" id="sync-status" role="status"></p>
+      <div class="progress" id="sync-progress" role="progressbar" hidden><div></div></div>
+      <p class="muted" id="sync-reading" hidden></p>
+      <dl class="sync-counts" id="sync-counts" hidden></dl>
+      <div class="actions">
+        <button id="sync-primary" type="button" data-message="syncNow" disabled>Sync now</button>
+        <button id="sync-open" class="secondary" type="button" data-message="openQuizly" hidden>Open Quizly</button>
+      </div>
+      <button id="sync-restart" class="secondary" type="button" data-message="syncRestart" hidden>Start over</button>
+      <details id="sync-issues" hidden>
+        <summary></summary>
+        <div class="errors"></div>
+      </details>
+    </section>
+    <section class="export" aria-labelledby="export-heading">
+      <div class="section-heading">
+        <h2 id="export-heading" data-message="exportHeading">JSON export</h2>
+        <button id="reset" type="button" class="quiet" hidden></button>
+      </div>
+      <p class="status muted" id="status" role="status"></p>
+      <div class="progress" id="progress" role="progressbar" hidden><div></div></div>
+      <p id="counts" class="counts muted" hidden><span id="folder-count"></span><span id="set-count"></span></p>
+      <div class="actions" id="main-actions">
+        <button id="primary" class="secondary" type="button" disabled>Export</button>
+      </div>
+      <div class="actions" id="reset-actions" hidden>
+        <button id="cancel-reset" class="secondary" type="button"></button>
+        <button id="confirm-reset" class="danger" type="button"></button>
+      </div>
+      <details id="issues" hidden>
+        <summary></summary>
+        <div class="errors"></div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
