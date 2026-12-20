@@ -4,9 +4,9 @@
 
 ## Sync from Quizlet
 
-1. [Install the Quizly Chrome extension](../tools/quizlet-exporter/README.md) and open your own Quizlet library.
+1. [Install the Quizly Chrome extension](../tools/quizlet-exporter/README.md) and sign in on any Quizlet page.
 2. Open the extension and choose **Sign in to Quizly**. Use your password or passkey in the Quizly tab. If you already have Quizly open and signed in, the extension uses that session.
-3. Reopen the extension, check the Quizlet username and Quizly email address, then choose **Sync now**. Keep the Quizlet and Quizly tabs open. You can close the popup.
+3. Reopen the extension, check the Quizlet username and Quizly email address, then choose **Sync**. Keep the Quizlet and Quizly tabs open. You can close the popup.
 4. Choose **Open Quizly** to study. Expand issues to see which titles need attention.
 
 Sync runs only on request and never writes to Quizlet. Each new run reads the library again, including sets found inside folders. The popup shows folder progress while discovering sets and set progress once discovery finishes. **Resume** uses the saved checkpoint for the same accounts. **Start over** reads the library afresh. Neither option rolls back completed saves.

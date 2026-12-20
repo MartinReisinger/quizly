@@ -10,6 +10,8 @@
 3. **Passkey or password.** Required for new accounts. See [accounts](accounts.md).
 4. **Username.** Suggested from your email address.
 5. **Voices.** Optional. Pick languages to download or continue without.
+6. **Import from Quizlet.** Get the extension or choose JSON files. Continue to skip this step.
+   Signing in from the extension skips the import prompt.
 
 Public study links skip onboarding.
 

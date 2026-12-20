@@ -110,13 +110,14 @@ async function clearExport(config) {
   }
 }
 
-async function popup({ command, source, resetKey }) {
+async function popup({ command, source, resetKey }, detected) {
   await recover()
   const { lastProfile, exportStatus } = await chrome.storage.local.get(['lastProfile', 'exportStatus'])
   const { blockedExport } = await chrome.storage.session.get('blockedExport')
   const url = quizletPage(source)
   const exporting = active?.sync ? null : active
-  const config = exporting?.config || await detectProfile(source, url) || lastProfile
+  const config = exporting?.config || (detected && url && !/^\/user\//.test(url.pathname)
+    ? await detected : await detectProfile(source, url)) || lastProfile
   if (!config) return { state: {
     text: url ? t('accountNotFound') : t('openLibrary'),
     canStart: false, sets: 0, folders: 0, issues: [],
@@ -227,14 +228,14 @@ async function quizlyIdentity(tab) {
     : { problem: 'syncQuizlySignIn' }
 }
 
-async function syncContext(source, priorConfig) {
+async function syncContext(source, priorConfig, detected) {
   const tab = await getTab(source?.id)
   const { syncSourceTab } = await chrome.storage.session.get('syncSourceTab')
   const sourceTab = quizletPage(tab) && tab.id !== priorConfig?.workerTab
     ? tab : await getTab(priorConfig?.sourceTab ?? syncSourceTab)
   const destination = await quizlyTab(isQuizly(tab) ? tab : await getTab(priorConfig?.quizlyTab))
   const [profile, identity] = await Promise.all([
-    detectProfile(sourceTab, quizletPage(sourceTab), true),
+    detected && sourceTab?.id === source.id ? detected : detectProfile(sourceTab, quizletPage(sourceTab), true),
     quizlyIdentity(destination),
   ])
   if (profile) await chrome.storage.session.set({ syncSourceTab: sourceTab.id })
@@ -387,7 +388,7 @@ async function executeSync(slot) {
   }
 }
 
-async function syncPopup({ command, source, pair }) {
+async function syncPopup({ command, source, pair }, detected) {
   await recover()
   if (command === 'sync-pause' && active?.sync) {
     const slot = active
@@ -417,7 +418,7 @@ async function syncPopup({ command, source, pair }) {
   const priorConfig = old?.config.browserSessionId === browserSessionId ? old.config : null
   const oldWorker = await getTab(priorConfig?.workerTab)
   const workerTab = quizletPage(oldWorker) ? oldWorker.id : undefined
-  const context = await syncContext(source, priorConfig)
+  const context = await syncContext(source, priorConfig, detected)
   if (command === 'sync-open-quizlet') {
     if (old?.blocked && workerTab) await focusTab(oldWorker)
     else if (context.sourceTab && quizletPage(context.sourceTab)) await focusTab(context.sourceTab)
@@ -473,7 +474,14 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     const runner = active.runner
     response = Promise.resolve().then(() => runner.accept(message.items)).then(() => ({ ok: true }))
   } else if (message.type === 'quizly-popup' && sender.url === chrome.runtime.getURL('popup.html')) {
-    response = message.command?.startsWith('sync-') || message.command === 'open-quizly'
+    if (message.command === 'initial') {
+      const url = quizletPage(message.source)
+      const detected = url && detectProfile(message.source, url, true)
+      response = Promise.all([
+        popup({ ...message, command: 'status' }, detected),
+        syncPopup({ ...message, command: 'sync-status' }, detected),
+      ]).then(([exportResult, syncResult]) => ({ ...exportResult, ...syncResult }))
+    } else response = message.command?.startsWith('sync-') || message.command === 'open-quizly'
       ? syncPopup(message) : popup(message)
   } else return
   response.then(reply, (error) => reply({ error: error.message }))

@@ -303,6 +303,7 @@ function profile() {
   go('profile');
 }
 const welcome = ref(false);
+const welcomeImport = ref(false);
 const naming = ref(false);
 const securing = ref(false);
 const showInstall = ref(false);
@@ -324,10 +325,19 @@ function finishNaming() {
   naming.value = false;
   window.scrollTo(0, 0);
 }
+function finishVoiceSetup() {
+  if (connectingQuizlet) finishWelcome();
+  else {
+    welcomeImport.value = true;
+    window.scrollTo(0, 0);
+  }
+}
 function finishWelcome() {
   track('welcome.completed');
   preference('settings', { ...settings.value, welcomed: true });
   welcome.value = false;
+  welcomeImport.value = false;
+  window.scrollTo(0, 0);
 }
 function resetProgress() {
   const { flashcardMode, cards } = setProgress.value;
@@ -691,7 +701,13 @@ const count = (item) =>
         <section v-else-if="naming" class="signin" key="username">
           <Username :account="user" onboarding @done="finishNaming" />
         </section>
-        <VoicePacks v-else-if="welcome" onboarding @done="finishWelcome" />
+        <div v-else-if="welcome && welcomeImport" class="onboarding-transfer" key="welcome-import">
+          <LibraryTransfer :user="user" import-only @busy="transferBusy = $event" />
+          <button class="action" :disabled="transferBusy" @click="finishWelcome">
+            {{ de ? 'Weiter' : 'Continue' }}
+          </button>
+        </div>
+        <VoicePacks v-else-if="welcome" onboarding @done="finishVoiceSetup" />
         <section v-else-if="page === 'profile'" key="profile">
           <header class="bar">
             <button class="circle" :aria-label="t('Back')" @click="go(previousPage)"><ArrowLeft /></button>
@@ -1325,3 +1341,13 @@ const count = (item) =>
     />
   </main>
 </template>
+<style scoped>
+.onboarding-transfer {
+  width: min(100%, 390px);
+  margin: clamp(32px, 12dvh, 136px) auto 0;
+}
+.onboarding-transfer > button {
+  justify-content: center;
+  margin-top: 24px;
+}
+</style>

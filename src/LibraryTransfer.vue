@@ -1,12 +1,12 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue';
-import { Download, ExternalLink, Upload } from '@lucide/vue';
+import { Download, ExternalLink, Folder, Layers, Upload } from '@lucide/vue';
 import { de } from './language.js';
 import { exportLibrary } from './exportLibrary.js';
 import { importQuizlet } from './quizletImport.js';
 import { libraryForExport, runLibraryImport } from './store.js';
 
-const props = defineProps({ user: Object });
+const props = defineProps({ user: Object, importOnly: Boolean });
 const emit = defineEmits(['busy', 'sign-in']);
 const files = ref([]);
 const activity = ref('');
@@ -16,13 +16,8 @@ const importError = ref('');
 const exportMessage = ref('');
 const exportError = ref(false);
 const online = ref(navigator.onLine);
-const labels = {
-  created: de ? 'Neu' : 'Created',
-  updated: de ? 'Aktualisiert' : 'Updated',
-  unchanged: de ? 'Unverändert' : 'Unchanged',
-  conflict: de ? 'Konflikte' : 'Conflicts',
-  skipped: de ? 'Übersprungen' : 'Skipped',
-};
+const setLabel = (count) => de ? (count === 1 ? 'Lernset' : 'Lernsets') : (count === 1 ? 'set' : 'sets');
+const folderLabel = (count) => de ? 'Ordner' : (count === 1 ? 'folder' : 'folders');
 const reasons = {
   reviewLineBreaks: de ? 'Importiert. Bitte Zeilenumbrüche prüfen.' : 'Imported. Review line breaks.',
   ambiguousUpdate: de ? 'Bitte mit der neuen Erweiterung erneut exportieren.' : 'Export again with the updated extension.',
@@ -153,8 +148,10 @@ async function downloadData() {
 <template>
   <div class="library-transfer">
     <section aria-labelledby="quizlet-import-heading">
-      <div class="import-heading">
-        <h3 id="quizlet-import-heading">{{ de ? 'Aus Quizlet importieren' : 'Import from Quizlet' }}</h3>
+      <div class="import-heading" :class="{ 'onboarding-heading': importOnly }">
+        <component :is="importOnly ? 'h1' : 'h3'" id="quizlet-import-heading">
+          {{ de ? 'Aus Quizlet importieren' : 'Import from Quizlet' }}
+        </component>
         <a href="https://github.com/MartinReisinger/quizly/tree/main/tools/quizlet-exporter"
           target="_blank" rel="noopener noreferrer">
           {{ de ? 'Erweiterung' : 'Get extension' }} <ExternalLink :size="14" aria-hidden="true" />
@@ -191,20 +188,19 @@ async function downloadData() {
           <article v-for="(report, index) in reports" :key="index">
             <h4>{{ report.name }}</h4>
             <template v-if="report.result">
-              <dl class="transfer-counts">
-                <div v-for="(label, key) in labels" :key="key">
-                  <dt>{{ label }}</dt>
-                  <dd>{{ report.result[key] }}</dd>
-                </div>
-              </dl>
-              <details v-if="report.result.issues.length">
-                <summary>{{ de ? 'Details anzeigen' : 'Show details' }}</summary>
-                <ul>
-                  <li v-for="({ title, reason }, issue) in report.result.issues" :key="issue">
-                    <strong v-if="title">{{ title }}. </strong>{{ reasons[reason] || (de ? 'Eintrag übersprungen.' : 'Item skipped.') }}
-                  </li>
-                </ul>
-              </details>
+              <p class="transfer-counts">
+                <span v-if="report.result.sets || !report.result.folders">
+                  <Layers :size="17" aria-hidden="true" />{{ report.result.sets }} {{ setLabel(report.result.sets) }}
+                </span>
+                <span v-if="report.result.folders || !report.result.sets">
+                  <Folder :size="17" aria-hidden="true" />{{ report.result.folders }} {{ folderLabel(report.result.folders) }}
+                </span>
+              </p>
+              <ul v-if="report.result.issues.length">
+                <li v-for="({ title, reason }, issue) in report.result.issues" :key="issue">
+                  <strong v-if="title">{{ title }}. </strong>{{ reasons[reason] || (de ? 'Eintrag übersprungen.' : 'Item skipped.') }}
+                </li>
+              </ul>
             </template>
             <p v-else>{{ report.error }}</p>
           </article>
@@ -214,7 +210,7 @@ async function downloadData() {
         {{ de ? 'Zum Importieren anmelden' : 'Sign in to import' }}
       </button>
     </section>
-    <section aria-labelledby="quizly-export-heading">
+    <section v-if="!importOnly" aria-labelledby="quizly-export-heading">
       <h3 id="quizly-export-heading">{{ de ? 'Quizly-Daten exportieren' : 'Export Quizly data' }}</h3>
       <button type="button" class="action" :disabled="!!activity" @click="downloadData">
         <Download aria-hidden="true" />{{
@@ -235,7 +231,7 @@ async function downloadData() {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
-.library-transfer :is(h3, h4, p) {
+.library-transfer :is(h1, h3, h4, p) {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -257,6 +253,17 @@ async function downloadData() {
   color: var(--link);
   font-size: 14px;
   text-underline-offset: 3px;
+}
+.onboarding-heading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.onboarding-heading h1 {
+  font-size: 26px;
+}
+.onboarding-heading a {
+  justify-self: start;
 }
 .library-transfer p {
   font-size: 14px;
@@ -309,25 +316,16 @@ async function downloadData() {
 .transfer-reports h4 {
   font-size: 14px;
 }
-.transfer-counts {
+.library-transfer .transfer-counts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
   margin: 8px 0 0;
 }
-.transfer-counts dt,
-.transfer-reports summary {
-  font-size: 13px;
-}
-.transfer-counts dd {
-  font-size: 17px;
-  font-weight: 700;
-  margin: 0;
-}
-.transfer-reports details {
-  margin-top: 8px;
-}
-.transfer-reports summary {
-  cursor: pointer;
+.transfer-counts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
 }
 </style>

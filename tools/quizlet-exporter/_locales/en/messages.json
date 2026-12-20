@@ -120,13 +120,13 @@
     "message": "Finding your Quizlet account…"
   },
   "accountNotFound": {
-    "message": "Open Your library, then reopen Quizly."
+    "message": "Quizlet account not detected. Check your sign-in and retry."
   },
   "syncHeading": {
     "message": "Sync to Quizly"
   },
   "syncNow": {
-    "message": "Sync now"
+    "message": "Sync"
   },
   "exportHeading": {
     "message": "JSON export"
@@ -138,10 +138,7 @@
     "message": "Sync progress"
   },
   "syncOwnLibrary": {
-    "message": "Open your own library on Quizlet to verify your account."
-  },
-  "syncAccounts": {
-    "message": "From @$1 on Quizlet to $2 on Quizly"
+    "message": "Quizlet account not detected. Check your sign-in and retry."
   },
   "syncFrom": {
     "message": "Quizlet: @$1"
@@ -171,7 +168,7 @@
     "message": "Saving folders…"
   },
   "syncComplete": {
-    "message": "Sync complete."
+    "message": "Sync successful"
   },
   "syncPaused": {
     "message": "Sync paused. Items already saved remain in Quizly."
@@ -190,21 +187,6 @@
   },
   "syncUnavailable": {
     "message": "Connection interrupted. Try again when you’re back online."
-  },
-  "syncCreated": {
-    "message": "Created"
-  },
-  "syncUpdated": {
-    "message": "Updated"
-  },
-  "syncUnchanged": {
-    "message": "Unchanged"
-  },
-  "syncConflicts": {
-    "message": "Conflicts"
-  },
-  "syncSkipped": {
-    "message": "Skipped"
   },
   "syncUntitled": {
     "message": "Untitled item"
@@ -256,5 +238,14 @@
   },
   "ambiguousUpdate": {
     "message": "Export again with custom separators."
+  },
+  "syncCurrent": {
+    "message": "Already up to date"
+  },
+  "syncEmpty": {
+    "message": "Nothing to sync"
+  },
+  "syncFailed": {
+    "message": "Nothing synced"
   }
 }

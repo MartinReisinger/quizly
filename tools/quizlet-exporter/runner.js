@@ -68,7 +68,7 @@ export function progressState(job, extra = {}) {
     canStart: true, running: false, blocked: false, pausing: false,
     canReset: Boolean(libraryRead || foldersListed || setQueue.length || folderQueue.length ||
       sets.length || folders.length || issues.length || job.finished),
-    resumable: Boolean(setQueue.length || folderQueue.length),
+    resumable: !job.finished && !complete && Boolean(setQueue.length || folderQueue.length),
     sets: sets.length, folders: folders.length, setsFound: setQueue.length, foldersFound: folderQueue.length,
     issues, complete, finished: Boolean(job.finished),
     discovering, foldersChecked, foldersTotal: foldersListed ? folderQueue.length : null,
@@ -82,6 +82,8 @@ export function progressState(job, extra = {}) {
 export async function loadJob(key) {
   const saved = await checkpoint(key)
   if (saved) saved.issues = saved.issues.filter((issue) => issue.stage !== 'verify')
+  // A scan upgrade affects the next export, never a file already ready to download.
+  if (saved?.finished || saved?.complete) return { ...saved, finished: true, discoveryComplete: true }
   if (saved?.libraryScanVersion === libraryScanVersion) {
     const needsFolderCounts = saved.foldersListed && !saved.finished && saved.folderScanVersion !== folderScanVersion &&
       saved.folderQueue.some((folder) => !saved.folders.some((item) => item.id === folder.id))

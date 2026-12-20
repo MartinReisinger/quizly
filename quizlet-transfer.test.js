@@ -30,6 +30,8 @@ test('extension and JSON import share mappings, progress, and safe retries after
     return Response.json(save(db, user, quizlet))
   })
   const summary = await importQuizlet(data, 'sam', p => progress.push(p))
+  assert.equal(summary.sets, 1)
+  assert.equal(summary.folders, 1)
   assert.equal(summary.created, 1)
   assert.equal(summary.unchanged, 1)
   assert.deepEqual(progress, [{ done: 1, total: 2 }, { done: 2, total: 2 }])
@@ -47,6 +49,8 @@ test('incomplete or conflicted members never replace folder membership', async (
     assert.equal(kind, 'set')
     return { status: 'conflict', reason: 'edited' }
   })
+  assert.equal(result.sets, 0)
+  assert.equal(result.folders, 0)
   assert.equal(result.conflict, 1)
   assert.equal(result.skipped, 3)
   assert.deepEqual(result.issues.map(i => i.reason),
