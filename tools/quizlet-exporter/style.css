@@ -32,6 +32,8 @@ p { margin: 0; }
 .accounts span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #from:not(:last-child) { max-width: 42%; }
 
+.status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#sync-reading { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .status { margin-top: 7px; overflow-wrap: anywhere; }
 .status:empty { display: none; }
 .export { margin-top: 18px; }

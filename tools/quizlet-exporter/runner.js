@@ -96,6 +96,21 @@ export async function loadJob(key) {
   }
 }
 
+// A new runner starts a fresh sample, excluding time spent paused.
+export function createEstimate() {
+  let start
+  return (phase, checked, total, now = performance.now()) => {
+    if (!total || checked >= total) {
+      start = undefined
+      return
+    }
+    if (start?.phase !== phase || checked < start.checked) start = { phase, checked, now }
+    const completed = checked - start.checked
+    const elapsed = (now - start.now) / 1000
+    if (completed >= 3 && elapsed >= 3) return elapsed / completed * (total - checked)
+  }
+}
+
 export function createRunner(config, job, onProgress, onTab, beforeRead) {
   const { key, origin, profile, username } = config
   const isQuizletWorker = (tab) => /^https:\/\/(?:www\.)?quizlet\.com\//i.test(tab.pendingUrl || tab.url || '')
@@ -112,7 +127,14 @@ export function createRunner(config, job, onProgress, onTab, beforeRead) {
     workerTab = null
   }
 
-  const snapshot = () => progressState(job, { running: true, text, pausing: paused })
+  const estimate = createEstimate()
+  function snapshot() {
+    const state = progressState(job, { running: true, text, pausing: paused })
+    state.remaining = state.discovering
+      ? estimate('folders', state.foldersChecked, state.foldersTotal)
+      : estimate('sets', state.setsChecked, state.setsTotal)
+    return state
+  }
   const save = async () => {
     await checkpoint(key, job)
     await onProgress(snapshot())

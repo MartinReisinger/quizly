@@ -158,6 +158,18 @@
   "syncBusy": {
     "message": "Pausiere den laufenden Vorgang, bevor du einen neuen startest."
   },
+  "readingFolders": {
+    "message": "Ordner werden gelesen…"
+  },
+  "readingSets": {
+    "message": "Lernsets werden gelesen…"
+  },
+  "secondsLeft": {
+    "message": "Noch ca. $1 Sek."
+  },
+  "minutesLeft": {
+    "message": "Noch ca. $1 Min."
+  },
   "syncReading": {
     "message": "Deine Quizlet-Bibliothek wird gelesen…"
   },

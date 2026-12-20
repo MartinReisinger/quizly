@@ -1,4 +1,4 @@
-import { checkpoint, createRunner, exportData, Interrupted, loadJob, progressState, resetJob } from './runner.js'
+import { checkpoint, createEstimate, createRunner, exportData, Interrupted, loadJob, progressState, resetJob } from './runner.js'
 import { transfer } from './transfer.js'
 
 const t = (key, value) => chrome.i18n.getMessage(key, value)
@@ -260,6 +260,7 @@ function syncState(run, context, running = false, pausing = false) {
     text: text ? t(text) : '',
     done: same ? run.done : 0,
     total: same ? run.total : 0,
+    remaining: running && same ? run.remaining : undefined,
     ...(same && run.phase === 'reading' ? run.reading : {}),
   }
 }
@@ -302,6 +303,7 @@ async function executeSync(slot) {
     const job = await loadJob(config.key)
     if (run.phase === 'reading' && !job.finished) {
       slot.runner = createRunner(config, job, async (state) => {
+        run.remaining = state.remaining
         run.done = state.sets + state.folders
         run.total = state.total
         const { foldersChecked, foldersTotal, setsChecked, setsTotal, discovering } = state
@@ -325,6 +327,9 @@ async function executeSync(slot) {
       run.done = 0
       run.total = data.sets.length + data.folders.length
     }
+    const estimate = createEstimate()
+    const previous = run.done
+    run.remaining = estimate('saving', previous, run.total)
     const send = async (quizlet) => {
       checkPaused()
       const phase = quizlet.kind === 'set' ? 'sets' : 'folders'
@@ -364,6 +369,7 @@ async function executeSync(slot) {
       }
     }
     run.result = await transfer(data, send, async ({ done, total }) => {
+      if (done > previous) run.remaining = estimate('saving', done, total)
       run.done = done
       run.total = total
       await save()
@@ -447,7 +453,7 @@ async function syncPopup({ command, source, pair }, detected) {
       sourceTab: context.sourceTab.id, quizlyTab: context.destination.id, user: context.user.id,
       workerTab: resume ? workerTab : undefined,
     }
-    const run = resume ? { ...old, config, blocked: false, detail: undefined } : {
+    const run = resume ? { ...old, config, blocked: false, detail: undefined, remaining: undefined } : {
       id, config, phase: 'reading', text: 'syncReading', done: 0, total: 0, acknowledged: {},
     }
     const slot = { sync: true, run, context }

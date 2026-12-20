@@ -158,6 +158,18 @@
   "syncBusy": {
     "message": "Pause the current job before starting another."
   },
+  "readingFolders": {
+    "message": "Reading folders…"
+  },
+  "readingSets": {
+    "message": "Reading sets…"
+  },
+  "secondsLeft": {
+    "message": "About $1 sec left"
+  },
+  "minutesLeft": {
+    "message": "About $1 min left"
+  },
   "syncReading": {
     "message": "Reading your Quizlet library…"
   },

@@ -52,6 +52,16 @@ function checkedLabel(label, checked, total) {
   return t(label, [number.format(checked), number.format(total)])
 }
 
+function renderTime(id, { running, pausing, remaining }) {
+  const hint = byId(id)
+  hint.hidden = !running || pausing || !(remaining > 0)
+  if (hint.hidden) return
+  const seconds = Math.ceil(remaining / 5) * 5
+  hint.textContent = seconds < 60
+    ? t('secondsLeft', number.format(seconds))
+    : t('minutesLeft', number.format(Math.round(seconds / 60)))
+}
+
 function renderExport() {
   const canReset = Boolean(state.canReset && state.resetKey && !state.running)
   if (!canReset) confirmingReset = false
@@ -76,6 +86,7 @@ function renderExport() {
   byId('set-count').textContent = visible && !download && total != null
     ? checkedLabel(label, checked, total)
     : t(sets === 1 ? 'setOne' : 'setMany', number.format(sets))
+  renderTime('export-time', state)
   renderProgress(byId('progress'), visible && !download, checked, total)
   exportCommand = running ? 'pause' : download ? 'download' : state.blocked ? 'open-quizlet' : 'start'
   primary.textContent = t({ pause: 'pause', 'open-quizlet': 'openQuizlet', download: 'download',
@@ -139,10 +150,16 @@ function renderSync() {
   const progressVisible = Boolean(running || sync.resumable)
   const reading = byId('sync-reading')
   const scan = readingProgress(sync)
-  reading.hidden = !progressVisible || phase !== 'reading' || scan.total == null
-  reading.textContent = reading.hidden ? '' : checkedLabel(scan.label, scan.checked, scan.total)
-  renderProgress(byId('sync-progress'), progressVisible,
-    phase === 'reading' ? scan.checked : done, phase === 'reading' ? scan.total : total)
+  const checking = phase === 'reading'
+  const current = checking ? scan.checked : done
+  const count = checking ? scan.total : total
+  reading.hidden = !progressVisible || !count
+  reading.textContent = reading.hidden ? '' : number.format(current) + ' / ' + number.format(count)
+  if (running && checking && count && !pausing) {
+    syncStatus.textContent = t(sync.discovering ? 'readingFolders' : 'readingSets')
+  }
+  renderProgress(byId('sync-progress'), progressVisible, current, count)
+  renderTime('sync-time', sync)
 
   renderIssues(byId('sync-issues'), (result?.issues ?? []).map(({ title, path, reason }) => ({
     message: t(issueLabels[reason] || 'syncIssueUnavailable'),

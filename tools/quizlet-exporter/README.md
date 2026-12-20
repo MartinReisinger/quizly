@@ -17,6 +17,8 @@ Open Quizly in the extensions menu. Choose **Sign in to Quizly** and use your pa
 
 Keep Chrome and both sites open. You can close the popup. Use **Pause** and **Resume** to continue later. If Quizlet requests a security check, choose **Open Quizlet**, complete the check and resume.
 
+After a few items, the popup estimates the time left in the current step. The estimate starts fresh when you resume.
+
 Sync creates private sets and folders. Repeat runs protect your edits in Quizly and keep progress on unchanged cards. Quizlet is never modified. The extension uses your existing browser sessions and only sends library data to Quizly when you request sync.
 
 ## Download a file
