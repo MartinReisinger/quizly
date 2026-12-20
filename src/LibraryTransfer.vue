@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { Download, ExternalLink, Folder, Layers, Upload } from '@lucide/vue';
 import { de } from './language.js';
 import { exportLibrary } from './exportLibrary.js';
@@ -12,6 +12,7 @@ const files = ref([]);
 const activity = ref('');
 const progress = ref(null);
 const reports = ref([]);
+const imported = computed(() => reports.value.length > 0 && !files.value.length);
 const importError = ref('');
 const exportMessage = ref('');
 const exportError = ref(false);
@@ -162,7 +163,7 @@ async function downloadData() {
         <p v-if="!online" class="transfer-message" role="status">{{ de
           ? 'Zum Importieren brauchst du eine Internetverbindung.'
           : 'Connect to the internet to import files.' }}</p>
-        <label class="action file-picker" :class="{ disabled: activity || !online }">
+        <label class="action file-picker" :class="{ disabled: activity || !online, primary: importOnly && !files.length && !imported }">
           <Upload aria-hidden="true" />
           <span v-if="importOnly && files.length" class="selection">{{ files.map(file => file.name).join(', ') }}</span>
           <template v-else>{{ de ? 'JSON-Dateien auswählen' : 'Choose JSON files' }}</template>
@@ -212,8 +213,8 @@ async function downloadData() {
       <button v-else type="button" class="action" @click="emit('sign-in')">
         {{ de ? 'Zum Importieren anmelden' : 'Sign in to import' }}
       </button>
-      <button v-if="importOnly" :class="files.length ? 'skip' : 'action primary'" :disabled="!!activity" @click="emit('continue')">
-        {{ files.length ? (de ? 'Überspringen' : 'Skip') : (de ? 'Weiter' : 'Continue') }}
+      <button v-if="importOnly" :class="imported ? 'action primary' : 'skip'" :disabled="!!activity" @click="emit('continue')">
+        {{ imported ? (de ? 'Weiter' : 'Continue') : (de ? 'Überspringen' : 'Skip') }}
       </button>
     </section>
     <section v-if="!importOnly" aria-labelledby="quizly-export-heading">
