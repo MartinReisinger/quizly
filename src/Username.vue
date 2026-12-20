@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
+import { Check } from '@lucide/vue';
+import { haptic } from './haptic.js';
 import { de } from './language.js';
 import { t } from './messages.js';
 import { rename, setAvatarHue } from './store.js';
@@ -10,6 +12,9 @@ const emit = defineEmits(['done']);
 const generated = /^Q[0-9a-f]{12}$/.test(props.account.name);
 const name = ref(generated ? suggestUsername(props.account.email) : props.account.name);
 const busy = ref(false);
+const saved = ref(false);
+let savedTimer;
+onUnmounted(() => clearTimeout(savedTimer));
 const problem = ref('');
 const valid = computed(() => /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,19}$/u.test(name.value.trim()));
 const picking = ref(false);
@@ -26,12 +31,17 @@ async function pick(value) {
 async function save() {
   const value = name.value.trim();
   if (!valid.value || busy.value) return;
-  if (value === props.account.name) return emit('done');
+  if (saved.value) return;
   busy.value = true;
   problem.value = '';
   try {
-    await rename(value);
-    emit('done');
+    if (value !== props.account.name) await rename(value);
+    if (props.onboarding) return emit('done');
+    if (name.value.trim() !== value) return;
+    saved.value = true;
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { saved.value = false; }, 1600);
+    haptic();
   } catch (e) {
     problem.value = t(e.message === 'Request failed' || e.name === 'TypeError' ? 'Connect to continue.' : e.message);
   } finally {
@@ -69,6 +79,7 @@ async function save() {
       </button>
       <input
         v-model="name"
+        @input="saved = false"
         :aria-label="de ? 'Benutzername' : 'Username'"
         autocapitalize="none"
         autocomplete="nickname"
@@ -93,8 +104,30 @@ async function save() {
       </button>
     </div>
     <small v-if="problem" class="hint problem" role="alert">{{ problem }}</small>
-    <button class="action primary" :disabled="!valid || busy">
-      {{ onboarding ? (de ? 'Weiter' : 'Continue') : de ? 'Benutzernamen speichern' : 'Save username' }}
+    <button
+      class="action primary"
+      :disabled="!valid || busy"
+      :data-haptic-on-success="onboarding ? null : ''"
+      aria-live="polite"
+    >
+      <template v-if="onboarding">{{ de ? 'Weiter' : 'Continue' }}</template>
+      <template v-else-if="saved">
+        <Check class="saved-check" aria-hidden="true" />{{ de ? 'Gespeichert' : 'Saved' }}
+      </template>
+      <template v-else>{{ de ? 'Benutzernamen speichern' : 'Save username' }}</template>
     </button>
   </form>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .saved-check {
+    animation: check-pop 280ms ease-out;
+  }
+}
+@keyframes check-pop {
+  from { opacity: 0; transform: scale(0.55); }
+  60% { transform: scale(1.15); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>

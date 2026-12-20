@@ -6,7 +6,8 @@ import { haptic } from './haptic.js'
 document.addEventListener(
   'click',
   (e) => {
-    if (e.isTrusted && e.target.closest('button,a')) haptic()
+    const control = e.target.closest('button,a')
+    if (e.isTrusted && control && !control.hasAttribute('data-haptic-on-success')) haptic()
   },
   true,
 )
