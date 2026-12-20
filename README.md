@@ -10,7 +10,7 @@ A flashcard web app with offline sync and on-device text-to-speech. It runs at
 
 ## Reason for making it
 
-I do not want to pay like 45 € just to learn index cards without ads in an app on my phone.
+I do not want to pay like 45 € (a year) just to learn index cards without ads in an app on my phone.
 
 ## Features
 
