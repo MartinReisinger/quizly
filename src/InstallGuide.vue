@@ -3,7 +3,6 @@ import { ref, onBeforeUnmount } from 'vue';
 import { de } from './language.js';
 import { installed, promptEvent, guide } from './install.js';
 import InstallPreview from './InstallPreview.vue';
-defineProps({ onboarding: Boolean });
 defineEmits(['done']);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = ref(motion.matches);
@@ -26,16 +25,15 @@ async function install() {
 </script>
 <template>
   <section class="install-guide">
-    <img v-if="onboarding" src="/icon.svg" width="56" alt="" />
     <h1>{{ de ? 'Quizly als App' : 'Quizly as an app' }}</h1>
     <p>
       {{
         de
-          ? 'Quizly offline öffnen'
-          : 'Open Quizly offline'
+          ? 'Karteikarten offline lernen'
+          : 'Study flashcards offline'
       }}
     </p>
-    <p role="status" v-if="(installed && onboarding) || message">
+    <p role="status" v-if="message">
       {{ installed ? (de ? 'Quizly ist installiert.' : 'Quizly is installed.') : message }}
     </p>
     <template v-else>
@@ -46,16 +44,16 @@ async function install() {
       {{ de ? 'App installieren' : 'Install app' }}
     </button>
     <button class="action" :class="{ primary: !promptEvent || installed }" @click="$emit('done')">
-      {{ onboarding ? (de ? 'Weiter' : 'Continue') : de ? 'Fertig' : 'Done' }}
+      {{ de ? 'Fertig' : 'Done' }}
     </button>
   </section>
 </template>
 <style scoped>
-.install-guide:not(.onboarding-step) {
+.install-guide {
   max-width: 510px;
   margin: 0 auto;
 }
-.install-guide:not(.onboarding-step) h1 {
+.install-guide h1 {
   margin-top: 22px;
 }
 .action {

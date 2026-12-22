@@ -1,6 +1,8 @@
+import { ownedItems } from './offline.js'
+
 export function exportLibrary(snapshot, device, cached, exportedAt = new Date().toISOString()) {
-  const { user, items, prefs } = snapshot
-  const owned = items.filter((item) => item.mine && !item.deleted)
+  const { user, prefs } = snapshot
+  const owned = ownedItems(snapshot)
   return {
     format: 'quizly-library',
     version: 1,

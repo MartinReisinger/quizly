@@ -4,7 +4,8 @@ import { enabled, sendError } from './monitoring.js'
 const website = '7589da20-e4bd-4d5f-b24b-bac3cb61fde3'
 const host = 'https://umami.martindev.at/api/'
 const screens = [
-  'install',
+  'privacy',
+  'imprint',
   'signin',
   'welcome',
   'library',

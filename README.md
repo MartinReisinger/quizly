@@ -8,6 +8,12 @@ A flashcard web app with offline sync and on-device text-to-speech. It runs at
   <img src="docs/learn.png" alt="A multiple choice question in Learn mode" height="420" />
 </p>
 
+Guests can try the Italian example, create sets and folders, and study without
+an account. Guest work is stored in this browser's IndexedDB. Clearing site data
+deletes it. Sign in from Settings for sharing and sync. In the account library,
+choose **Copy guest sets to account** to copy saved sets, folders and study progress
+privately. Guest originals and unfinished drafts stay in the browser.
+
 ## Quizly extension for Chrome
 
 <p align="center">
@@ -86,6 +92,12 @@ model files, see [development](docs/development.md#voice-models).
 - [Accounts and privacy](docs/accounts.md): authentication, usernames and data deletion
 - [Development](docs/development.md): environment variables, code layout and voice models
 - [Deployment](docs/deployment.md): production setup and rollback
+
+## Search indexing
+
+The sitemap lists only the homepage. Shared set links use fragments and are omitted.
+Keep the initial HTML, social metadata and structured data in `index.html` consistent
+with the app.
 
 ## Contributing
 

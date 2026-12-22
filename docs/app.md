@@ -4,16 +4,19 @@
 
 ## First launch
 
-1. **Install guide.** Shown in the browser before sign-in. Installed apps skip it. Reopen it from Settings.
-   On iPhone, open the menu left of the Safari address bar, then Share and Add to Home Screen.
-2. **Sign in or sign up.** Or choose to try Quizly without an account.
-3. **Passkey or password.** Required for new accounts. See [accounts](accounts.md).
-4. **Username.** Suggested from your email address.
-5. **Voices.** Optional. Pick languages to download or continue without.
-6. **Import from Quizlet.** Get the extension or choose JSON files. Continue to skip this step.
-   Signing in from the extension skips the import prompt.
+Quizly opens an Italian example set. Tap **+** to create your own set or folder,
+or use the back arrow to open the library. Public links open the shared material directly.
 
-Public study links skip onboarding.
+Guest sets, folders, drafts and study progress stay in this browser. Anyone using the
+same browser profile can access them. Clearing site data deletes them.
+
+- Open **Settings** to install Quizly or sign in. On iPhone, use Safari's Share menu
+  and choose Add to Home Screen.
+- New accounts require a passkey or password and a username. Voice downloads and
+  Quizlet import are optional. See [accounts](accounts.md).
+- To sync guest work, sign in and choose **Copy guest sets to account** in the library.
+  This creates private copies with study progress. Originals and drafts stay in the
+  guest library. Later edits to guest originals stay separate.
 
 See [Quizlet sync and library files](quizlet-sync.md) to move a library in or out of Quizly.
 
@@ -43,11 +46,11 @@ Correct answers play a chime and advance after two seconds. Wrong answers wait f
   AI service from Quizly.
 - **Export cards** downloads the current terms and definitions as CSV, TSV or TXT with a header,
   in UTF-8, including unsaved edits.
-- Unsaved drafts stay on the device and sync as private account data until saved or discarded.
+- Drafts save locally. Signed-in drafts also sync privately until saved or discarded.
 
 ## Sharing
 
-Only the owner can edit. Each set or folder has one of three access levels:
+Sharing requires an account. Only the owner can edit. Each set or folder has one of three access levels:
 
 | Access | Who can study it |
 | --- | --- |
@@ -73,7 +76,7 @@ shared and public ones. The card with your last studied set and its progress alw
 ## Offline and sync
 
 Quizly stores your sets, folders, settings, progress and unsent changes in IndexedDB, so it works
-without a connection. Changes sync when you reopen the app online. Use the set menu to download a
+without a connection. Signed-in changes sync when the connection returns or the app reopens online. Use the set menu to download a
 shared set for offline use or to remove the local copy.
 
 - Editing the same set on two devices at once keeps both versions. The second becomes a private
@@ -81,7 +84,7 @@ shared set for offline use or to remove the local copy.
 - Progress and preferences use the last write.
 - Several open tabs append changes through IndexedDB transactions and take turns syncing with Web Locks.
 
-Signing out online clears the device. Use a personal browser profile.
+Signing out clears the cached account library and leaves guest work in place. Quizly retains the ID mapping for copied sets and folders so it can skip them on later imports. Use a personal browser profile.
 
 ## Voices
 

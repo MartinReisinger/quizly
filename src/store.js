@@ -1,4 +1,6 @@
-import { downloaded, offlineSnapshot, savedLinks } from './offline.js'
+import {
+  downloaded, guestCopies, guestLibrary, offlineSnapshot, overlay, ownedItems, recordChanges, savedLinks,
+} from './offline.js'
 import { clearAudio, clearAccountAudio } from './speech.js'
 import { ref, computed } from 'vue'
 import { get, del, update } from 'idb-keyval'
@@ -48,47 +50,45 @@ let busy = false,
   again = false,
   writes = 0
 
-function overlay(s, entry) {
-  if (entry.item) {
-    const item = entry.item
-    s.items = [item, ...s.items.filter((i) => i.id !== item.id)]
-  } else if (!entry.expected || s.prefs[entry.key]?.revision === entry.expected)
-    s.prefs[entry.key] = entry.value
-}
 let draftTimer
-function enqueue(input) {
-  const draft = input.key?.startsWith('draft:')
-  const entry = clone({ ...input, mutation: crypto.randomUUID() })
-  overlay(state.value, entry)
-  writes++
+async function enqueue(inputs, copied) {
   const user = state.value.user
-  const localOnly = !user
-  return update(storageKey(), (old) => {
-    if (user && localStorage.account !== user.id) throw Error()
-    const s = old ?? { ...empty(), user }
-    overlay(s, entry)
-    if (draft && !entry.expected) s.pending = s.pending.filter((prior) => prior.key !== entry.key)
-    if (!localOnly) s.pending.push(entry)
-    return s
-  })
-    .then(() => {
-      if (draft && entry.value) {
+  const entries = inputs.map((input) => clone({ ...input, mutation: crypto.randomUUID() }))
+  const [first] = entries
+  const apply = () => entries.forEach((entry) => overlay(state.value, entry))
+  if (!copied) apply()
+  writes++
+  try {
+    await update(storageKey(), (old) => {
+      const id = user?.id ?? 'guest'
+      if (account !== id || (localStorage.account || 'guest') !== id) throw Error()
+      const snapshot = old ?? { ...empty(), user }
+      if (copied) {
+        if (Object.entries(snapshot.guestCopied ?? {}).some(([id, target]) => copied[id] !== target)) throw Error()
+        snapshot.guestCopied = copied
+      }
+      return recordChanges(snapshot, entries)
+    })
+    if (copied) apply()
+    if (user && navigator.onLine) {
+      if (first?.key?.startsWith('draft:') && first.value) {
         clearTimeout(draftTimer)
         draftTimer = setTimeout(sync, 900)
-      } else if (!localOnly) sync()
-      return true
-    })
-    .catch(() => {
-      error.value = 'Device storage unavailable. Keep this window open.'
-      return false
-    })
-    .finally(() => writes--)
+      } else sync()
+    }
+    return true
+  } catch {
+    error.value = 'Device storage unavailable. Keep this window open.'
+    return false
+  } finally {
+    writes--
+  }
 }
 export function change(item) {
-  return enqueue({ item: { ...item, updated: Date.now() } })
+  return enqueue([{ item: { ...item, updated: Date.now() } }])
 }
 export function preference(key, value, expected) {
-  return enqueue({ key, value, expected })
+  return enqueue([{ key, value, expected }])
 }
 async function post(body) {
   return fetch('/api', {
@@ -139,7 +139,9 @@ export async function logout() {
     const r = await post({ logout: true })
     if (!r.ok && r.status !== 401) throw Error()
     await clearAccountAudio()
-    await del(storageKey())
+    // Keep only the ID mapping so another sign-in cannot duplicate a guest import.
+    if (stored?.guestCopied) await update(storageKey(), () => ({ ...empty(), guestCopied: stored.guestCopied }))
+    else await del(storageKey())
     localStorage.removeItem('account')
     sessionStorage.clear()
     channel?.postMessage('logout')
@@ -243,15 +245,20 @@ async function reconcile() {
   let snapshot
   await update(key, (old) => {
     snapshot = { ...data, pending: old?.pending ?? [], failed: old?.failed ?? [] }
-    if (!data.user) snapshot.prefs = old?.prefs ?? {}
+    if (old?.guestCopied) snapshot.guestCopied = old.guestCopied
+    if (!data.user) snapshot = guestLibrary(snapshot, old)
     else if (!snapshot.prefs.example && old?.prefs.example) snapshot.prefs.example = old.prefs.example
     for (const entry of [...snapshot.failed, ...snapshot.pending]) overlay(snapshot, entry)
     return offlineSnapshot(snapshot, choices.value)
   })
   if (!writes) state.value = snapshot
-  status.value = snapshot.failed.length ? 'Unsynced changes' : 'Synced'
+  status.value = !snapshot.user ? '' : snapshot.failed.length ? 'Unsynced changes' : 'Synced'
 }
 export async function sync() {
+  if (!navigator.onLine) {
+    status.value = 'Offline'
+    return
+  }
   if (busy) {
     again = true
     return
@@ -324,12 +331,34 @@ export async function libraryForExport() {
     return cached
   }
 }
+export const hasGuestLibrary = ref(false)
+export async function copyGuestLibrary() {
+  const user = state.value.user
+  if (!user || !hasGuestLibrary.value) return
+  hasGuestLibrary.value = false
+  try {
+    const local = await get('library:guest')
+    if (state.value.user?.id !== user.id) return
+    const { entries, copied } = guestCopies(local, user.name, state.value.guestCopied)
+    const saved = await enqueue(entries, copied)
+    hasGuestLibrary.value = !saved
+  } catch {
+    hasGuestLibrary.value = true
+    error.value = 'Device storage unavailable. Keep this window open.'
+  }
+}
+
 export async function init() {
   const cached = await get(storageKey())
   if (cached) state.value = cached
   if (!cached || navigator.onLine) await sync()
   else status.value = 'Offline'
+  if (state.value.user) {
+    const local = await get('library:guest')
+    hasGuestLibrary.value = ownedItems(local).some((item) => !state.value.guestCopied?.[item.id])
+  }
   ready.value = true
+  addEventListener('offline', () => (status.value = 'Offline'))
   addEventListener('online', sync)
   addEventListener('focus', sync)
   setInterval(() => {

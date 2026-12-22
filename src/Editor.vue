@@ -28,6 +28,7 @@ import { languages } from './packs.js';
 
 const props = defineProps({
   canDelete: Boolean,
+  localOnly: Boolean,
   recovered: Object,
   focusCard: String,
   deck: { type: Object, required: true },
@@ -55,7 +56,7 @@ function cardMenu(index) {
   actions.value.showModal();
 }
 const visibility = {
-  private: [Lock, de ? 'Nur ich' : 'Only me'],
+  private: [Lock, props.localOnly ? (de ? 'Dieser Browser' : 'This browser') : (de ? 'Nur ich' : 'Only me')],
   named: [Users, de ? 'Geteilt' : 'Shared'],
   public: [Link, de ? 'Mit Link' : 'Anyone with the link'],
   listed: [Globe, de ? 'Öffentlich' : 'Public'],

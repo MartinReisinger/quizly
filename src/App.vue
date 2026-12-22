@@ -52,6 +52,8 @@ import {
 } from '@lucide/vue';
 import {
   state,
+  hasGuestLibrary,
+  copyGuestLibrary,
   ready,
   items,
   link,
@@ -65,6 +67,7 @@ import {
   sync,
 } from './store';
 import VoicePacks from './VoicePacks.vue';
+import Legal from './Legal.vue';
 import InstallGuide from './InstallGuide.vue';
 import { installed } from './install.js';
 import { isDownloaded, toggleDownload } from './store';
@@ -121,7 +124,6 @@ const card = computed(() => current.value?.cards?.[index.value] ?? current.value
 const setProgress = computed(() => state.value.prefs[selected.value] ?? {});
 const starred = computed(() => Boolean(setProgress.value.cards?.[card.value?.id]?.starred));
 const resumable = computed(() => {
-  if (!user.value) return null;
   const [item, progress] = items.value
     .filter((i) => !hidden.value.has(i.id) && i.kind === 'set' && i.cards?.length && state.value.prefs[i.id]?.studiedAt)
     .map((i) => [i, state.value.prefs[i.id]])
@@ -315,19 +317,11 @@ const welcome = ref(false);
 const welcomeImport = ref(false);
 const naming = ref(false);
 const securing = ref(false);
-const showInstall = ref(false);
 const signingIn = ref(false);
 const connectingQuizlet = new URLSearchParams(location.search).get('connect') === 'quizlet';
-function finishInstall() {
-  track('install.continued');
-  localStorage.installGuideSeen = '1';
-  showInstall.value = false;
-  window.scrollTo(0, 0);
-}
 function skipSignIn() {
   track('guest.started');
   signingIn.value = false;
-  sessionStorage.guest = '1';
 }
 function finishNaming() {
   track('username.chosen');
@@ -433,7 +427,7 @@ function create(kind) {
     kind,
     id: crypto.randomUUID(),
     title: '',
-    author: user.value.name,
+    author: user.value?.name ?? (de ? 'Gast' : 'Guest'),
     version: 0,
     mine: true,
     access: 'private',
@@ -522,7 +516,7 @@ function newFolder() {
   const folder = create('folder');
   folder.title = name.value.trim();
   if (!folder.title) return;
-  if (page.value === 'set') {
+  if (page.value === 'set' && current.value.mine) {
     folder.sets = [selected.value];
     change(folder);
     sheet.value = 'folders';
@@ -618,8 +612,8 @@ function dismissSheet(event) {
 }
 document.addEventListener('quizly-imported', sync);
 const initialized = ref(false);
-watch([initialized, page, signingIn, securing, naming, welcome, showInstall], () => {
-  if (initialized.value && !signingIn.value && !securing.value && !naming.value && !welcome.value && !showInstall.value && page.value === 'set')
+watch([initialized, page, signingIn, securing, naming, welcome], () => {
+  if (initialized.value && !signingIn.value && !securing.value && !naming.value && !welcome.value && page.value === 'set')
     nextTick(() => track('set.opened'));
 });
 watch(current, (v) => {
@@ -629,13 +623,11 @@ watch(current, (v) => {
 watchEffect(() => {
   if (!initialized.value) return;
   view(
-    showInstall.value
-      ? 'install'
-      : signingIn.value
-        ? 'signin'
-        : securing.value
-          ? 'secure'
-          : naming.value
+    signingIn.value
+      ? 'signin'
+      : securing.value
+        ? 'secure'
+        : naming.value
           ? 'username'
           : welcome.value
             ? 'welcome'
@@ -649,11 +641,10 @@ if (!resetToken)
       welcome.value = !!user.value && !settings.value.welcomed;
       securing.value = user.value?.secured === false && status.value !== 'Offline';
       naming.value = !!user.value && /^Q[0-9a-f]{12}$/.test(user.value.name) && status.value !== 'Offline';
-      signingIn.value = !user.value && (connectingQuizlet || (!link && !sessionStorage.guest));
-      showInstall.value = signingIn.value && !connectingQuizlet && !installed.value && !localStorage.installGuideSeen;
+      signingIn.value = !user.value && connectingQuizlet;
       const item = items.value.find((i) => i.id === link);
       if (item) open(item);
-      else if (!user.value && !link && !settings.value.exampleDeleted) open(demo);
+      else if (!user.value && !link && !items.value.length && !allDrafts.value.length && !settings.value.exampleDeleted) open(demo);
     })
     .catch(() => (error.value = 'Could not open device storage.'));
 function count(item) {
@@ -694,8 +685,7 @@ function count(item) {
         ><button v-else @click="sync">{{ t('Retry') }}</button>
       </div>
       <Transition name="screen" mode="out-in">
-        <InstallGuide v-if="showInstall" class="onboarding-step" onboarding @done="finishInstall" />
-        <section v-else-if="signingIn" class="signin">
+        <section v-if="signingIn" class="signin">
           <img src="/icon.svg" width="56" alt="" />
           <h1>{{ de ? 'Willkommen bei Quizly' : 'Welcome to Quizly' }}</h1>
           <Auth onboarding @skip="skipSignIn" />
@@ -719,6 +709,10 @@ function count(item) {
             <h1>{{ t('Settings') }}</h1>
           </header>
 
+          <template v-if="!user">
+            <p>{{ de ? 'Deine Lernsets bleiben in diesem Browser. Melde dich zum Synchronisieren und Teilen an.' : 'Your sets stay in this browser. Sign in to sync and share.' }}</p>
+            <button class="action primary" @click="sheet = 'Sign in'">{{ t('Sign in') }}</button>
+          </template>
           <button v-if="!installed" class="action install-reminder" @click="sheet = 'Install as App'">
             <Download />{{ de ? 'Als App installieren' : 'Install as App' }}<ChevronRight />
           </button>
@@ -797,11 +791,23 @@ function count(item) {
           <button class="action" @click="sheet = 'Import / Export'">
             <ArrowDownUp />{{ t('Import / Export') }}<ChevronRight />
           </button>
+          <footer class="legal-links">
+            <button @click="go('privacy')">{{ t('Privacy') }}</button>
+            <button @click="go('imprint')">{{ t('Legal notice') }}</button>
+          </footer>
         </section>
+        <Legal
+          v-else-if="page === 'privacy' || page === 'imprint'"
+          :key="page"
+          :page="page"
+          @back="go('profile')"
+          @imprint="go('imprint')"
+        />
         <div v-else-if="page === 'editor'" key="editor">
           <Editor
             @delete="sheet = 'Confirm deletion'"
             :can-delete="!!current?.mine && current.id === draft.id"
+            :local-only="!user"
             :deck="draft"
             :focus-card="editorFocus"
             :recovered="recovery"
@@ -853,9 +859,9 @@ function count(item) {
                 initials(user.name)
               }}</span><Settings2 v-else />
             </button>
-            <template v-else-if="current.mine"
-              ><button class="circle" :aria-label="t('Share')" @click="share"><Share /></button
-            ></template>
+            <button v-else-if="user && current.mine" class="circle" :aria-label="t('Share')" @click="share">
+              <Share />
+            </button>
             <button
               v-if="page === 'folder'"
               class="circle"
@@ -865,7 +871,7 @@ function count(item) {
               <Ellipsis />
             </button>
             <button
-              v-if="user && (page === 'library' || current.mine)"
+              v-if="page === 'library' || current.mine"
               class="circle primary"
               :aria-label="t('Create')"
               @click="sheet = page === 'folder' ? 'Add sets' : 'Create'"
@@ -887,6 +893,9 @@ function count(item) {
               {{ k === 'set' ? t('Study sets') : t('Folders') }}
             </button>
           </nav>
+          <button v-if="page === 'library' && user && hasGuestLibrary" class="action" @click="sheet = 'Guest sets'">
+            <Copy />{{ de ? 'Gast-Lernsets ins Konto kopieren' : 'Copy guest sets to account' }}
+          </button>
           <section v-if="page === 'library' && resumable && !needle" class="resume">
             <h3>{{ de ? 'Mach da weiter, wo du aufgehört hast' : 'Pick up where you left off' }}</h3>
             <div class="resume-card">
@@ -922,14 +931,10 @@ function count(item) {
               </button>
             </div>
           </template>
-          <template v-if="!user"
-            ><p>
-              {{
-                link ? t('This link is private or unavailable.') : t('Sign in to save your own study sets.')
-              }}
-            </p>
-            <button class="action primary" @click="sheet = 'Sign in'">{{ t('Sign in') }}</button></template
-          >
+          <template v-if="!user && page === 'library' && link && !items.some(i => i.id === link)">
+            <p>{{ t('This link is private or unavailable.') }}</p>
+            <button class="action primary" @click="sheet = 'Sign in'">{{ t('Sign in') }}</button>
+          </template>
           <div
             v-else-if="
               !(needle && showExample) &&
@@ -1006,21 +1011,21 @@ function count(item) {
         </section>
         <section v-else-if="page === 'set'" key="overview">
           <header class="bar">
-            <button v-if="user || parent" class="circle" :aria-label="t('Back')" @click="leave">
+            <button class="circle" :aria-label="t('Back')" @click="leave">
               <ArrowLeft />
             </button>
-            <div v-else class="brand"><img src="/icon.svg" width="32" alt="" />Quizly</div>
+            <div v-if="!user" class="brand"><img src="/icon.svg" width="32" alt="" />Quizly</div>
             <div class="grow"></div>
             <button v-if="!user" class="circle" :aria-label="t('Settings')" @click="profile">
-              <span v-if="user" class="avatar fill" :style="avatarStyle(user.hue)">{{
-                initials(user.name)
-              }}</span><Settings2 v-else />
+              <Settings2 />
             </button>
-            <button v-if="!user" class="pill primary" @click="sheet = 'Sign in'">{{ t('Sign in') }}</button>
+            <button v-if="!user && !current.mine" class="circle primary" :aria-label="t('Create')" @click="sheet = 'Create'">
+              <Plus />
+            </button>
             <template v-if="current.mine"
               ><button class="circle" :aria-label="t('Add to folder')" @click="sheet = 'folders'">
                 <FolderPlus /></button
-              ><button class="circle" :aria-label="t('Share')" @click="share"><Share /></button
+              ><button v-if="user" class="circle" :aria-label="t('Share')" @click="share"><Share /></button
             ></template>
             <button class="circle" :aria-label="t('More')" @click="sheet = 'Options'"><Ellipsis /></button>
           </header>
@@ -1131,6 +1136,11 @@ function count(item) {
             ><strong>{{ c.term }}</strong>
             <p>{{ c.definition }}</p>
           </article>
+          <p v-if="!user && current.id === 'example'">
+            {{ de
+              ? 'Erstelle eigene Karteikarten mit + und lerne offline ohne Konto. Deine Lernsets bleiben in diesem Browser.'
+              : 'Use + to create your own flashcards and study offline without an account. Your sets stay in this browser.' }}
+          </p>
         </section>
       </Transition>
     </template>
@@ -1169,7 +1179,12 @@ function count(item) {
             <Trash2 />{{ t('Delete account') }}
           </button>
         </div>
+        <template v-if="sheet === 'Guest sets'">
+          <p>{{ de ? 'Neue Gast-Lernsets und Ordner mit Lernfortschritt aus diesem Browser als private Kopien in dein Konto übernehmen? Die Originale bleiben im Browser.' : 'Copy new guest sets and folders with study progress from this browser into your account as private copies? The originals stay in this browser.' }}</p>
+          <button class="action primary" @click="sheet = ''; copyGuestLibrary()">{{ de ? 'Ins Konto kopieren' : 'Copy to account' }}</button>
+        </template>
         <template v-if="sheet === 'Create' || sheet === 'Add sets'">
+          <p v-if="!user">{{ de ? 'Nur in diesem Browser gespeichert. Beim Löschen der Websitedaten gehen deine Lernsets verloren.' : 'Saved only in this browser. Clearing site data deletes your sets.' }}</p>
           <button class="action" @click="edit(create('set'))"><Layers />{{ t('New study set') }}</button>
           <button
             v-if="sheet === 'Create'"
@@ -1245,7 +1260,7 @@ function count(item) {
             >
               <Type />{{ t('Rename') }}
             </button>
-            <button v-if="current.id !== 'example'" class="action" @click="localCopy">
+            <button v-if="current.id !== 'example' && (user || !current.mine)" class="action" @click="localCopy">
               <template v-if="isDownloaded(current)"
                 ><RemoveLocal />{{ de ? 'Lokale Kopie löschen' : 'Remove local copy' }}</template
               >

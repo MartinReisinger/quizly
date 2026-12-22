@@ -60,7 +60,6 @@ function savePassword() {
 }
 function finish() {
   track('account.ready');
-  sessionStorage.removeItem('guest');
   location.reload();
 }
 const auth = createAuthClient({ plugins: [passkeyClient()] });
