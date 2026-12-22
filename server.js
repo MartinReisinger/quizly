@@ -156,6 +156,8 @@ createServer(async (req, res) => {
     const file = path === '/' ? 'index.html' : path.slice(1)
     const mime = {
       '.html': 'text/html',
+      '.txt': 'text/plain; charset=utf-8',
+      '.xml': 'application/xml; charset=utf-8',
       '.js': 'text/javascript',
       '.mjs': 'text/javascript',
       '.wasm': 'application/wasm',

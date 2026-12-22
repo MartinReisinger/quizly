@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /tts/
+Disallow: /health
+
+Sitemap: https://quizly.at/sitemap.xml
